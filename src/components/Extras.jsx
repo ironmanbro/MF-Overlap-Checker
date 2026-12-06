@@ -85,7 +85,7 @@ export function SavedComparisons({ query, onLoad }) {
           {list.map((s) => (
             <li key={s.name} className="flex items-center gap-2 py-1.5">
               <button onClick={() => onLoad(s.q)} className="flex-1 truncate text-left text-orange-700 hover:underline">{s.name}</button>
-              <button aria-label={`Delete ${s.name}`} onClick={() => persist(list.filter((x) => x.name !== s.name))} className="text-slate-400 hover:text-red-600"><Trash2 size={14} /></button>
+              <button aria-label={`Delete ${s.name}`} onClick={() => persist(list.filter((x) => x.name !== s.name))} className="-m-2 p-2 text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
             </li>
           ))}
         </ul>

@@ -13,7 +13,6 @@ import {
   autoBalance,
   normalizeAllocation,
 } from './utils/overlapEngine.js'
-import { exportWorkbook } from './utils/excelExport.js'
 import { loadSchemesMaster, resolveHoldings } from './utils/resolveFund.js'
 import { encodeState, decodeState } from './utils/shareState.js'
 import { overlapVerdict } from './utils/verdict.js'
@@ -141,7 +140,8 @@ export default function App() {
       return next
     })
   }
-  const doExport = () => {
+  const doExport = async () => {
+    const { exportWorkbook } = await import('./utils/excelExport.js')
     const a = normalizeAllocation(model.a)
     exportWorkbook({
       funds: model.funds,

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Upload, X, AlertTriangle, Search, Loader2, ExternalLink, ChevronDown } from 'lucide-react'
-import { parseHoldingsFile } from '../utils/parseUpload.js'
 import { searchSchemes, resolveHoldings } from '../utils/resolveFund.js'
 import { fetchNav } from '../utils/nav.js'
 
@@ -81,6 +80,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
     if (!file) return
     try {
       const buf = await file.arrayBuffer()
+      const { parseHoldingsFile } = await import('../utils/parseUpload.js')
       const res = parseHoldingsFile(buf)
       const { isSample, ...rest } = fund || {}
       onChange({
@@ -115,7 +115,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
   }
 
   const set = (k) => (e) => onChange({ ...(fund || { holdings: [] }), [k]: e.target.value })
-  const field = 'w-full rounded border border-slate-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+  const field = 'w-full rounded border border-slate-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
   const needsFile = fund && fund.holdings.length === 0
 
   return (
@@ -128,7 +128,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
               setMsg(null)
               onClear()
             }}
-            className="text-slate-400 hover:text-red-600"
+            className="-m-2 p-2 text-slate-500 hover:text-red-600"
             aria-label={`Clear fund ${index + 1}`}
           >
             <X size={16} />
@@ -138,14 +138,14 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
 
       <div ref={box} className="relative mb-2">
         <div className="flex items-center gap-1.5 rounded border border-slate-300 px-2 focus-within:ring-2 focus-within:ring-orange-400">
-          {busy ? <Loader2 size={14} className="animate-spin text-slate-400" /> : <Search size={14} className="text-slate-400" />}
+          {busy ? <Loader2 size={14} className="animate-spin text-slate-500" /> : <Search size={14} className="text-slate-500" />}
           <input
             role="combobox"
             aria-expanded={open && results.length > 0}
             aria-controls={`scheme-list-${index}`}
             aria-autocomplete="list"
             aria-label={`Search fund for slot ${index + 1}`}
-            className="w-full py-1 text-sm outline-none"
+            className="w-full py-2 text-sm outline-none"
             placeholder={masterError ? 'Search unavailable' : master ? (fund ? 'Change fund…' : 'Add a fund, e.g. "parag parikh flexi"') : 'Loading schemes…'}
             value={query}
             disabled={!master}
@@ -231,14 +231,14 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
         </div>
       ) : (
         fund && fund.schemeCode && (
-          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex items-center gap-1 py-1 text-xs text-slate-500 hover:text-slate-800">
+          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex min-h-8 items-center gap-1 py-1.5 text-xs text-slate-500 hover:text-slate-800">
             <ChevronDown size={12} /> Edit details
           </button>
         )
       )}
       {fund && fund.schemeCode && !fund.isSample && (
         <a
-          className="mb-2 inline-block py-1 text-xs text-slate-500 underline hover:text-slate-800"
+          className="mb-2 inline-block min-h-8 py-1.5 text-xs text-slate-500 underline hover:text-slate-800"
           target="_blank"
           rel="noreferrer"
           href={`https://github.com/ironmanbro/MF-Overlap-Checker/issues/new?${new URLSearchParams({

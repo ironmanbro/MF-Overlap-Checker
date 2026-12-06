@@ -21,7 +21,7 @@ export function StockSearch({ funds }) {
   return (
     <div>
       <label className="relative block">
-        <Search size={15} className="absolute left-3 top-2.5 text-slate-400" />
+        <Search size={15} className="absolute left-3 top-2.5 text-slate-500" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder='Stock name or ISIN, e.g. "infosys"' aria-label="Search a stock across your funds" className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm" />
       </label>
       {q.trim().length >= 2 && (
@@ -34,7 +34,7 @@ export function StockSearch({ funds }) {
                 {funds.map((f, i) => {
                   const b = r.by.find((x) => x.fund === i)
                   return (
-                    <span key={i} className={`rounded-full px-2 py-0.5 text-xs ${b ? 'bg-orange-100 text-orange-900' : 'bg-slate-100 text-slate-400'}`}>
+                    <span key={i} className={`rounded-full px-2 py-0.5 text-xs ${b ? 'bg-orange-100 text-orange-900' : 'bg-slate-100 text-slate-500'}`}>
                       {f.label}: {b ? fmt(b.weight, 2) : 'not held'}
                     </span>
                   )

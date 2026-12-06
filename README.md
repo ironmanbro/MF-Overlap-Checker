@@ -16,7 +16,7 @@ Cloudflare Pages: build command `npm run build`, output directory `dist`. `funct
 
 ## How a fund's holdings are found (3 tiers)
 1. `public/data/funds/<schemeCode>.json` (static files you generate, below).
-2. `/api/holdings` Cloudflare Function. **Off by default.** Turn on by setting `HOLDINGS_API_URL` (with `{schemeCode}`), `HOLDINGS_API_KEY` (secret) and optionally `HOLDINGS_API_HOST` in Cloudflare. Check the provider's price and terms first. Results are cached 30 days.
+2. `/api/holdings` Cloudflare Function. **Off by default.** Turn on by setting `HOLDINGS_API_URL` (with `{schemeCode}`), `RAPIDAPI_KEY` (secret) and optionally `HOLDINGS_API_HOST` in Cloudflare. Check the provider's price and terms first. Results are cached 30 days.
 3. Upload the AMC's monthly `.xlsx`/`.csv` (link to AMFI's Portfolio Disclosure page is shown in the app).
 
 ## Data pipeline (Python 3, free)

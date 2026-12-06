@@ -4,7 +4,7 @@
 // It is OFF until you set these in Cloudflare (Pages > Settings > Variables and Secrets):
 //   HOLDINGS_API_URL   upstream URL with {schemeCode} placeholder, e.g. https://host/path?scheme_code={schemeCode}
 //   HOLDINGS_API_HOST  value for the x-rapidapi-host header (optional)
-//   HOLDINGS_API_KEY   secret, sent as x-rapidapi-key (never put it in the repo or the browser)
+//   RAPIDAPI_KEY       secret, sent as x-rapidapi-key (never put it in the repo or the browser)
 // Without them the function answers 404 and the app falls back to file upload.
 //
 // The upstream response shape is not guaranteed, so normalizeUpstream() accepts several
@@ -76,7 +76,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!/^\d{4,8}$/.test(schemeCode)) return json({ error: 'schemeCode must be 4-8 digits' }, 400)
   if (isin && !/^INF[A-Z0-9]{9}$/.test(isin)) return json({ error: 'isin must look like INF...' }, 400)
 
-  if (!env.HOLDINGS_API_URL || !env.HOLDINGS_API_KEY) {
+  if (!env.HOLDINGS_API_URL || !env.RAPIDAPI_KEY) {
     return json({ error: 'Live lookup is not configured. Upload the AMC file instead.' }, 404)
   }
 
@@ -91,7 +91,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   } catch {
     return json({ error: 'HOLDINGS_API_URL is not a valid URL' }, 500)
   }
-  const headers = { 'x-rapidapi-key': env.HOLDINGS_API_KEY, accept: 'application/json' }
+  const headers = { 'x-rapidapi-key': env.RAPIDAPI_KEY, accept: 'application/json' }
   if (env.HOLDINGS_API_HOST) headers['x-rapidapi-host'] = env.HOLDINGS_API_HOST
 
   let res
@@ -120,7 +120,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     sourceUrl: 'Live holdings API (see Sources). Verify against the AMC disclosure.',
     holdings: norm.holdings,
   }
-  const out = json(body, 200, { 'cache-control': `public, max-age=${CACHE_SECONDS}` })
+  const out = json(body, 200, { 'cache-control': `public, max-age=86400, s-maxage=${CACHE_SECONDS}` })
   const toCache = out.clone()
   const p = cache.put(cacheKey, toCache)
   if (typeof waitUntil === 'function') waitUntil(p)

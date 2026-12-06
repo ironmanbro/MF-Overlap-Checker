@@ -26,6 +26,7 @@ AMC_FOLDERS = {
     "absl": ("Aditya Birla Sun Life Mutual Fund", "https://mutualfund.adityabirlacapital.com/forms-and-downloads/portfolio"),
     "nippon": ("Nippon India Mutual Fund", "https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures"),
     "motilal": ("Motilal Oswal Mutual Fund", "https://www.motilaloswalmf.com/download/month-end-portfolio"),
+    "icici": ("ICICI Prudential Mutual Fund", "https://www.icicipruamc.com/downloads/portfolio"),
     "tata": ("Tata Mutual Fund", "https://www.tatamutualfund.com/schemes-related/portfolio"),
     "ppfas": ("PPFAS Mutual Fund", "https://amc.ppfas.com/downloads/portfolio-disclosure/"),
 }
@@ -35,6 +36,13 @@ def main():
     failed = 0
     for folder, (amc, url) in AMC_FOLDERS.items():
         files = sorted((ROOT / "raw" / folder).glob("*.xls*"))
+        pdfs = sorted((ROOT / "raw" / folder).glob("*.pdf"))
+        if pdfs:
+            print(f"[{folder}] parsing {len(pdfs)} PDF(s) for {amc}")
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "parse_amc_pdf.py"), *map(str, pdfs), "--amc", amc, "--source-url", url])
+            failed += r.returncode != 0
+        if not files and pdfs:
+            continue
         if not files:
             print(f"[{folder}] no files in raw/{folder}/, skipping")
             continue

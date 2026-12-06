@@ -3,6 +3,19 @@ import { Upload, X, AlertTriangle, Search, Loader2, ExternalLink, ChevronDown } 
 import { parseHoldingsFile } from '../utils/parseUpload.js'
 import { searchSchemes, resolveHoldings } from '../utils/resolveFund.js'
 
+const TYPES = [
+  ['', 'All types'],
+  ['large cap', 'Large cap'],
+  ['mid cap', 'Mid cap'],
+  ['small cap', 'Small cap'],
+  ['flexi', 'Flexi cap'],
+  ['multi cap', 'Multi cap'],
+  ['elss', 'ELSS tax saver'],
+  ['index', 'Index funds'],
+  ['hybrid', 'Hybrid'],
+  ['sectoral|thematic', 'Sectoral / thematic'],
+]
+
 const AMFI_URL = 'https://www.amfiindia.com/online-center/portfolio-disclosure'
 const TIER_TEXT = {
   1: 'Loaded from the repository data files.',
@@ -18,10 +31,16 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
   const [msg, setMsg] = useState(null) // {type:'ok'|'err'|'info', text}
   const [drag, setDrag] = useState(false)
   const [edit, setEdit] = useState(false)
+  const [type, setType] = useState('')
   const input = useRef(null)
   const box = useRef(null)
 
-  const results = useMemo(() => (master ? searchSchemes(master.schemes, query) : []), [master, query])
+  const pool = useMemo(() => {
+    if (!master || !type) return master?.schemes || []
+    const rx = new RegExp(type, 'i')
+    return master.schemes.filter((s) => rx.test(s.category))
+  }, [master, type])
+  const results = useMemo(() => (master ? searchSchemes(pool, query) : []), [master, pool, query])
 
   useEffect(() => setActive(0), [query])
   useEffect(() => {
@@ -127,6 +146,16 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
             onKeyDown={onKey}
           />
         </div>
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+          aria-label={`Fund type filter for slot ${index + 1}`}
+          className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600"
+        >
+          {TYPES.map(([v, l]) => (
+            <option key={l} value={v}>{l}</option>
+          ))}
+        </select>
         {open && query.trim() && (
           <ul
             id={`scheme-list-${index}`}

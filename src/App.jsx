@@ -1,6 +1,7 @@
 import { asOfMismatch } from './utils/asOf.js'
-import { useEffect, useMemo, useState } from 'react'
-import { Download, FlaskConical, Trash2, Layers, ShieldAlert } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Download, Link2, Trash2, Layers, ShieldAlert, Info } from 'lucide-react'
+import { FlaskConical } from 'lucide-react'
 import { SAMPLE_FUNDS } from './data/sampleFunds.js'
 import {
   normalizeFund,
@@ -13,7 +14,9 @@ import {
   normalizeAllocation,
 } from './utils/overlapEngine.js'
 import { exportWorkbook } from './utils/excelExport.js'
-import { loadSchemesMaster } from './utils/resolveFund.js'
+import { loadSchemesMaster, resolveHoldings } from './utils/resolveFund.js'
+import { encodeState, decodeState } from './utils/shareState.js'
+import { overlapVerdict } from './utils/verdict.js'
 import FundSlot from './components/FundSlot.jsx'
 import AllocationPanel from './components/AllocationPanel.jsx'
 import Heatmap from './components/Heatmap.jsx'
@@ -40,9 +43,62 @@ export default function App() {
   const [master, setMaster] = useState(null)
   const [masterError, setMasterError] = useState(false)
 
+  const [hydrated, setHydrated] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const restored = useRef(false)
+
   useEffect(() => {
-    loadSchemesMaster().then(setMaster).catch(() => setMasterError(true))
+    loadSchemesMaster().then(setMaster).catch(() => {
+      setMasterError(true)
+      setHydrated(true)
+    })
   }, [])
+
+  // Restore funds from a share link (?f=code.code&a=pct.pct) or from the last visit.
+  useEffect(() => {
+    if (!master || restored.current) return
+    restored.current = true
+    let saved = ''
+    try {
+      saved = localStorage.getItem('mfoc:last') || ''
+    } catch {
+      /* private mode */
+    }
+    const { codes, alloc: al } = decodeState(window.location.search || saved)
+    if (!codes.length) return setHydrated(true)
+    Promise.all(
+      codes.map(async (c) => {
+        const sch = master.schemes.find((x) => x.schemeCode === c)
+        return sch ? (await resolveHoldings(sch)).fund : null
+      }),
+    )
+      .then((funds) => {
+        setSlots(Array.from({ length: SLOTS }, (_, i) => funds[i] || null))
+        setAlloc(Array.from({ length: SLOTS }, (_, i) => al[i] ?? 20))
+      })
+      .finally(() => setHydrated(true))
+  }, [master])
+
+  const shareQuery = encodeState(slots, alloc)
+  useEffect(() => {
+    if (!hydrated) return
+    window.history.replaceState(null, '', shareQuery ? `?${shareQuery}` : window.location.pathname)
+    try {
+      localStorage.setItem('mfoc:last', shareQuery)
+    } catch {
+      /* ignore */
+    }
+  }, [shareQuery, hydrated])
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      window.prompt('Copy this link', window.location.href)
+    }
+  }
 
   const model = useMemo(() => {
     const normalized = slots.map((f) => (f ? normalizeFund(f) : null))
@@ -92,6 +148,7 @@ export default function App() {
 
   const lastFilled = slots.reduce((m, f, i) => (f ? i : m), -1)
   const visible = Math.min(SLOTS, Math.max(2, lastFilled + 2))
+  const verdict = overlapVerdict(model.funds, model.matrix)
   const asOf = asOfMismatch(slots)
   const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].label }))
 
@@ -107,6 +164,14 @@ export default function App() {
             </button>
             <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
               <Trash2 size={15} /> Clear all
+            </button>
+            <button
+              onClick={copyLink}
+              disabled={!shareQuery}
+              title={shareQuery ? 'Copy a link to this comparison' : 'Add a fund from search to get a link'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Link2 size={15} /> {copied ? 'Link copied' : 'Copy link'}
             </button>
             <button
               onClick={doExport}
@@ -169,8 +234,18 @@ export default function App() {
 
               <AllocationPanel items={items} alloc={alloc} onChange={setAllocAt} onAutoBalance={doAutoBalance} />
 
+              {verdict && (
+                <div
+                  className={`flex gap-2 rounded-xl border p-4 text-sm ${verdict.level === 'high' ? 'border-red-200 bg-red-50 text-red-900' : verdict.level === 'moderate' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}
+                  aria-live="polite"
+                >
+                  <Info size={18} className="mt-0.5 shrink-0" />
+                  <span>{verdict.text} <span className="opacity-70">Facts about holdings only, not advice.</span></span>
+                </div>
+              )}
+
               <div className="rounded-xl border border-orange-200 bg-orange-50 p-4" aria-live="polite">
-                <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">Effective number of funds</div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">How many funds do you really own?</div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-3">
                   <span className="text-4xl font-bold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
                   <span className="text-slate-800">{neffTakeaway(model.neff, model.funds.length)}</span>

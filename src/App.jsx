@@ -167,29 +167,29 @@ export default function App() {
           <Layers className="text-orange-600" />
           <h1 className="text-2xl font-semibold text-slate-900">Mutual Fund Overlap Checker</h1>
           <div className="ml-auto flex flex-wrap gap-2">
-            <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-white min-h-11 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
+            <button onClick={loadSample} className="inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-white min-h-11 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
               <FlaskConical size={15} /> Try an example
             </button>
             {master && <CasImport master={master} onImport={importCas} />}
-            <button onClick={() => window.print()} disabled={!model.ready} className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+            <button onClick={() => window.print()} disabled={!model.ready} className="no-print inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
               <Printer size={15} /> Save as PDF
             </button>
             <ThemeToggle />
-            <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100">
+            <button onClick={clearAll} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100">
               <Trash2 size={15} /> Clear all
             </button>
             <button
               onClick={copyLink}
               disabled={!shareQuery}
               title={shareQuery ? 'Copy a link to this comparison' : 'Add a fund from search to get a link'}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Link2 size={15} /> {copied ? 'Link copied' : 'Copy link'}
             </button>
             <button
               onClick={doExport}
               disabled={!model.ready}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 min-h-11 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 min-h-11 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download size={15} /> Export Study Workbook (.xlsx)
             </button>

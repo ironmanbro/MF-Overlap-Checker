@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const pct = (x, d = 2) => (x > 0 ? x.toFixed(d) : '–')
-const th = 'px-2 py-1.5 text-left text-xs font-semibold text-slate-600 whitespace-nowrap'
+const th = 'px-2 py-2 text-left text-sm font-semibold text-slate-600 whitespace-nowrap'
 const td = 'px-2 py-2 text-sm text-slate-800'
 
 const shortName = (s) => (s.length > 24 ? s.slice(0, 23) + '…' : s)
@@ -14,7 +14,7 @@ export function HoldingsView({ funds }) {
   funds.forEach((g) => g.holdings.forEach((h) => heldBy.set(h.isin, (heldBy.get(h.isin) || 0) + 1)))
   return (
     <div>
-      <div className="mb-2 flex flex-wrap gap-1.5">
+      <div className="mb-2 flex flex-wrap gap-2">
         {funds.map((g, i) => (
           <button
             key={i}
@@ -142,7 +142,7 @@ export function LookThroughView({ lt }) {
         <h4 className="mb-1 text-sm font-semibold text-slate-700">Top 15 stocks (look-through)</h4>
         <div className="rounded-lg border border-slate-200 bg-white">
           {lt.stocks.map((s, i) => (
-            <div key={s.isin} className="grid grid-cols-[1.5rem_1fr_4rem] items-center gap-2 border-t border-slate-100 px-2 py-1.5 first:border-t-0">
+            <div key={s.isin} className="grid grid-cols-[1.5rem_1fr_4rem] items-center gap-2 border-t border-slate-100 px-2 py-2 first:border-t-0">
               <span className="text-xs text-slate-600">{i + 1}</span>
               <div>
                 <div className="text-sm text-slate-800">
@@ -159,7 +159,7 @@ export function LookThroughView({ lt }) {
         <h4 className="mb-1 text-sm font-semibold text-slate-700">Top 5 sectors</h4>
         <div className="rounded-lg border border-slate-200 bg-white">
           {lt.sectors.map((s, i) => (
-            <div key={s.sector} className="grid grid-cols-[1fr_4rem] items-center gap-2 border-t border-slate-100 px-2 py-1.5 first:border-t-0">
+            <div key={s.sector} className="grid grid-cols-[1fr_4rem] items-center gap-2 border-t border-slate-100 px-2 py-2 first:border-t-0">
               <div>
                 <div className="text-sm text-slate-800">
                   {i + 1}. {s.sector}

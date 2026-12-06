@@ -16,7 +16,7 @@ export default function AllocationPanel({ items, alloc, onChange, onAutoBalance 
         </span>
         <button
           onClick={onAutoBalance}
-          className="ml-auto inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+          className="ml-auto inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-700"
         >
           <Scale size={14} /> Auto-Balance to 100%
         </button>

@@ -20,7 +20,7 @@ export function ThemeToggle() {
     }
   }, [dark])
   return (
-    <button onClick={() => setDark((d) => !d)} aria-pressed={dark} className="no-print inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
+    <button onClick={() => setDark((d) => !d)} aria-pressed={dark} className="no-print inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
       {dark ? <Sun size={15} /> : <Moon size={15} />} Dark mode
     </button>
   )
@@ -48,7 +48,7 @@ export function RupeeInput({ items, onApply }) {
           </label>
         ))}
       </div>
-      <button onClick={apply} disabled={total <= 0} className="mt-2 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40">Convert to percentages</button>
+      <button onClick={apply} disabled={total <= 0} className="mt-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Convert to percentages</button>
     </details>
   )
 }
@@ -75,15 +75,15 @@ export function SavedComparisons({ query, onLoad }) {
   }
   return (
     <div className="no-print rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="mb-2 flex items-center gap-1.5 font-semibold text-slate-800"><Bookmark size={15} /> Saved comparisons <span className="text-xs font-normal text-slate-600">(kept in this browser only)</span></h3>
+      <h3 className="mb-2 flex items-center gap-2 font-semibold text-slate-800"><Bookmark size={15} /> Saved comparisons <span className="text-xs font-normal text-slate-600">(kept in this browser only)</span></h3>
       <div className="flex flex-wrap gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name this comparison" aria-label="Name for this comparison" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-        <button disabled={!query || !name.trim()} onClick={() => { persist([...list.filter((x) => x.name !== name.trim()), { name: name.trim(), q: query }].slice(-20)); setName('') }} className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40">Save</button>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name this comparison" aria-label="Name for this comparison" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <button disabled={!query || !name.trim()} onClick={() => { persist([...list.filter((x) => x.name !== name.trim()), { name: name.trim(), q: query }].slice(-20)); setName('') }} className="rounded-lg bg-slate-900 px-3 py-2 text-sm text-white disabled:opacity-40">Save</button>
       </div>
       {list.length > 0 && (
         <ul className="mt-2 divide-y divide-slate-100 text-sm">
           {list.map((s) => (
-            <li key={s.name} className="flex items-center gap-2 py-1.5">
+            <li key={s.name} className="flex items-center gap-2 py-2">
               <button onClick={() => onLoad(s.q)} className="flex-1 truncate text-left text-orange-700 hover:underline">{s.name}</button>
               <button aria-label={`Delete ${s.name}`} onClick={() => persist(list.filter((x) => x.name !== s.name))} className="-m-2 p-2 text-slate-600 hover:text-red-600"><Trash2 size={14} /></button>
             </li>
@@ -123,10 +123,10 @@ export function Alternatives({ funds, master }) {
   return (
     <div className="text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <select value={pick} onChange={(e) => setPick(Number(e.target.value))} className="rounded-lg border border-slate-300 px-2 py-1.5" aria-label="Fund to compare against">
+        <select value={pick} onChange={(e) => setPick(Number(e.target.value))} className="rounded-lg border border-slate-300 px-2 py-2" aria-label="Fund to compare against">
           {eligible.map(({ f }, k) => <option key={k} value={k}>{f.label}</option>)}
         </select>
-        <button onClick={run} disabled={state.busy} className="rounded-lg bg-slate-900 px-3 py-1.5 text-white disabled:opacity-40">{state.busy ? 'Comparing…' : 'Compare with same-category funds'}</button>
+        <button onClick={run} disabled={state.busy} className="rounded-lg bg-slate-900 px-3 py-2 text-white disabled:opacity-40">{state.busy ? 'Comparing…' : 'Compare with same-category funds'}</button>
       </div>
       {state.rows && (
         <div className="mt-2">

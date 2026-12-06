@@ -137,7 +137,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
       </div>
 
       <div ref={box} className="relative mb-2">
-        <div className="flex items-center gap-1.5 rounded border border-slate-300 px-2 focus-within:ring-2 focus-within:ring-orange-400">
+        <div className="flex items-center gap-2 rounded border border-slate-300 px-2 focus-within:ring-2 focus-within:ring-orange-400">
           {busy ? <Loader2 size={14} className="animate-spin text-slate-600" /> : <Search size={14} className="text-slate-600" />}
           <input
             role="combobox"
@@ -186,7 +186,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
                     e.preventDefault()
                     choose(s)
                   }}
-                  className={`cursor-pointer px-3 py-1.5 text-xs ${i === active ? 'bg-orange-50' : ''}`}
+                  className={`cursor-pointer px-3 py-2 text-xs ${i === active ? 'bg-orange-50' : ''}`}
                 >
                   <div className="font-medium text-slate-800">{s.name}</div>
                   <div className="text-slate-600">
@@ -203,12 +203,14 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
       {fund && fund.holdings.length > 0 && (
         <div className="mb-2">
           <div className="text-sm font-semibold text-slate-800" title={fund.fundName}>{fund.fundName || 'Unnamed fund'}</div>
-          <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
-            {fund.amcName && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{fund.amcName.replace(/ Mutual Fund$/i, '')}</span>}
-            <span className={`rounded-full px-2 py-0.5 ${fund.asOfDate ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+            {fund.amcName && <span>{fund.amcName.replace(/ Mutual Fund$/i, '')}</span>}
+            <span aria-hidden="true">·</span>
+            <span className={fund.asOfDate ? 'text-emerald-800' : 'rounded bg-amber-100 px-1.5 py-0.5 text-amber-900'}>
               {fund.asOfDate ? `as of ${fund.asOfDate}` : 'date missing'}
             </span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{fund.sourceLabel || (fund.sourceUrl ? 'AMC file' : 'source not set')}</span>
+            <span aria-hidden="true">·</span>
+            <span>{fund.sourceLabel || (fund.sourceUrl ? 'AMC file' : 'source not set')}</span>
           </div>
           {nav && (
             <div className="mt-1 text-xs text-slate-600" title="Past returns from the public NAV API. Not a forecast.">
@@ -223,7 +225,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
       )}
 
       {fund && (fund.holdings.length === 0 || !fund.schemeCode || edit) ? (
-        <div className="mb-2 grid gap-1.5">
+        <div className="mb-2 grid gap-2">
           <input className={field} placeholder="Fund name" value={fund.fundName || ''} onChange={set('fundName')} aria-label="Fund name" />
           <input className={field} placeholder="AMC name" value={fund.amcName || ''} onChange={set('amcName')} aria-label="AMC name" />
           <input className={field} type="date" value={fund.asOfDate || ''} onChange={set('asOfDate')} aria-label="As of date" />
@@ -231,14 +233,14 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
         </div>
       ) : (
         fund && fund.schemeCode && (
-          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex min-h-8 items-center gap-1 py-1.5 text-xs text-slate-600 hover:text-slate-800">
+          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex min-h-8 items-center gap-1 py-2 text-xs text-slate-600 hover:text-slate-800">
             <ChevronDown size={12} /> Edit details
           </button>
         )
       )}
       {fund && fund.schemeCode && !fund.isSample && (
         <a
-          className="mb-2 inline-block min-h-8 py-1.5 text-xs text-slate-600 underline hover:text-slate-800"
+          className="mb-2 inline-block min-h-8 py-2 text-xs text-slate-600 underline hover:text-slate-800"
           target="_blank"
           rel="noreferrer"
           href={`https://github.com/ironmanbro/MF-Overlap-Checker/issues/new?${new URLSearchParams({

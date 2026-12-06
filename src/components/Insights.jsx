@@ -30,7 +30,7 @@ export function StockSearch({ funds }) {
           {res.map((r) => (
             <div key={r.isin} className="rounded-lg border border-slate-200 p-2">
               <div className="font-medium text-slate-800">{r.stockName} <span className="text-xs font-normal text-slate-600">{r.isin} · {r.sector}</span></div>
-              <div className="mt-1 flex flex-wrap gap-1.5">
+              <div className="mt-1 flex flex-wrap gap-2">
                 {funds.map((f, i) => {
                   const b = r.by.find((x) => x.fund === i)
                   return (

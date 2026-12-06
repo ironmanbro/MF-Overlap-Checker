@@ -40,13 +40,13 @@ export function normalizeUpstream(json) {
   const merged = new Map()
   for (const row of arr) {
     const isin = String(pick(row, ['isin', 'ISIN', 'stock_isin', 'security_isin']) || '').trim().toUpperCase()
-    const w = Number(String(pick(row, ['weightPct', 'weight', 'percentage', 'pct', 'holding_percentage', 'percent_nav', 'pct_nav', 'corpus_per', 'nav_pct']) ?? '').replace(/[%,\s]/g, ''))
+    const w = Number(String(pick(row, ['weightPct', 'weight_pct', 'weight', 'percentage', 'pct', 'holding_percentage', 'weight_pct', 'percent_nav', 'pct_nav', 'corpus_per', 'nav_pct']) ?? '').replace(/[%,\s]/g, ''))
     if (!EQUITY_ISIN.test(isin) || !Number.isFinite(w) || w <= 0) continue
     const prev = merged.get(isin)
     if (prev) prev.weightPct += w
     else
       merged.set(isin, {
-        stockName: String(pick(row, ['stockName', 'stock_name', 'name', 'company', 'company_name', 'instrument']) || isin),
+        stockName: String(pick(row, ['stockName', 'stock_name', 'name', 'instrument_name', 'company', 'company_name', 'instrument']) || isin),
         isin,
         sector: String(pick(row, ['sector', 'sector_name', 'industry']) || ''),
         weightPct: w,
@@ -59,7 +59,9 @@ export function normalizeUpstream(json) {
   const sum = total * scale
   for (const h of holdings) h.weightPct = Math.round(((h.weightPct * scale) / sum) * 100 * 1e6) / 1e6 // rescale to 100
   holdings.sort((a, b) => b.weightPct - a.weightPct)
-  const asOf = String(pick(json, ['asOfDate', 'as_of', 'asOf', 'as_on_date', 'portfolio_date', 'date']) || '')
+  const asOf = String(
+    pick(json?.snapshot || {}, ['snapshot_date']) || pick(json, ['asOfDate', 'as_of', 'asOf', 'as_on_date', 'portfolio_date', 'date']) || '',
+  )
   return { holdings, asOfDate: /^\d{4}-\d{2}-\d{2}/.test(asOf) ? asOf.slice(0, 10) : asOf }
 }
 
@@ -108,6 +110,9 @@ export async function handleHoldings({ request, env, waitUntil }) {
     payload = await res.json()
   } catch {
     return json({ error: 'Upstream sent invalid JSON' }, 502)
+  }
+  if (payload && 'snapshot' in payload && !payload.snapshot) {
+    return json({ error: 'No portfolio snapshot upstream for this scheme' }, 404) // not cached
   }
   const norm = normalizeUpstream(payload)
   if (!norm) return json({ error: 'Upstream data had no usable equity holdings' }, 404)

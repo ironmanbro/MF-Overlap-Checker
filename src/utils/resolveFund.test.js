@@ -39,6 +39,19 @@ describe('normalizeUpstream', () => {
     expect(r.holdings.reduce((s, h) => s + h.weightPct, 0)).toBeCloseTo(100, 4)
     expect(r.asOfDate).toBe('2026-10-31')
   })
+  it('reads the RapidAPI shape (snapshot_date, weight_pct, instrument_name)', () => {
+    const r = normalizeUpstream({
+      amfi_code: '122639',
+      snapshot: { snapshot_date: '2026-10-31' },
+      holdings: [
+        { instrument_name: 'HDFC Bank Ltd', isin: 'INE040A01034', industry: 'Banks', weight_pct: 6 },
+        { instrument_name: 'Infosys Ltd', isin: 'INE009A01021', industry: 'IT', weight_pct: 2 },
+      ],
+    })
+    expect(r.asOfDate).toBe('2026-10-31')
+    expect(r.holdings[0].stockName).toBe('HDFC Bank Ltd')
+    expect(r.holdings[0].weightPct).toBeCloseTo(75, 4)
+  })
   it('returns null for unusable payloads', () => {
     expect(normalizeUpstream({ nothing: true })).toBeNull()
     expect(normalizeUpstream([{ isin: 'bad', weight: 1 }])).toBeNull()

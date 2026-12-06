@@ -25,12 +25,21 @@ export function returnsFromHistory(data) {
   return { nav, navDate: latest.date, r1: at(1), r3: at(3), r5: at(5) }
 }
 
-export async function fetchNav(schemeCode) {
-  if (cache.has(schemeCode)) return cache.get(schemeCode)
-  const p = fetch(`https://api.mfapi.in/mf/${encodeURIComponent(schemeCode)}`)
+const once = (code) =>
+  fetch(`https://api.mfapi.in/mf/${encodeURIComponent(code)}`)
     .then((r) => (r.ok ? r.json() : null))
     .then((j) => returnsFromHistory(j && j.data))
     .catch(() => null)
+
+// Retries once (the free API sometimes drops a request). Failures are not cached, so the next view tries again.
+export function fetchNav(schemeCode) {
+  if (cache.has(schemeCode)) return cache.get(schemeCode)
+  const p = once(schemeCode)
+    .then((r) => r || new Promise((res) => setTimeout(res, 1200)).then(() => once(schemeCode)))
+    .then((r) => {
+      if (!r) cache.delete(schemeCode)
+      return r
+    })
   cache.set(schemeCode, p)
   return p
 }

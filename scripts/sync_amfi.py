@@ -70,9 +70,10 @@ def parse(text: str):
             amc = None
             continue
         if ";" not in line:
-            amc = line  # AMC heading
+            # AMC heading. Section labels such as "Close Ended Schemes(...)" are not AMCs.
+            amc = None if re.match(r"^(Close Ended|Interval|Open Ended)", line, re.I) else line
             continue
-        if category is None:
+        if category is None or not amc:
             continue
         parts = [p.strip() for p in line.split(";")]
         if len(parts) < 8 or not parts[0].isdigit():

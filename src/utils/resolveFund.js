@@ -54,6 +54,9 @@ async function fetchJson(url) {
   }
 }
 
+// Tier 2 is on unless VITE_ENABLE_EDGE_API is set to 'false' at build time.
+const EDGE_API = import.meta.env?.VITE_ENABLE_EDGE_API !== 'false'
+
 const validFund = (j) => j && Array.isArray(j.holdings) && j.holdings.length > 0
 
 /**
@@ -72,6 +75,7 @@ export async function resolveHoldings(scheme) {
   const t1 = await fetchJson(`/data/funds/${encodeURIComponent(scheme.schemeCode)}.json`)
   if (validFund(t1)) return { tier: 1, fund: { ...base, ...t1 } }
 
+  if (!EDGE_API) return { tier: 3, fund: base }
   const q = new URLSearchParams({ schemeCode: scheme.schemeCode })
   if (scheme.isin) q.set('isin', scheme.isin)
   const t2 = await fetchJson(`/api/holdings?${q}`).catch(() => null)

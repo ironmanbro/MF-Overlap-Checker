@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { searchSchemes } from './resolveFund.js'
-import { normalizeUpstream } from '../../functions/api/holdings.js'
+import { normalizeUpstream } from '../worker.js'
 
 const master = JSON.parse(readFileSync(new URL('../../public/data/schemes_master.json', import.meta.url), 'utf-8'))
 

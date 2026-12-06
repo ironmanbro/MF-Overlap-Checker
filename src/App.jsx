@@ -17,6 +17,8 @@ import { exportWorkbook } from './utils/excelExport.js'
 import { loadSchemesMaster, resolveHoldings } from './utils/resolveFund.js'
 import { encodeState, decodeState } from './utils/shareState.js'
 import { overlapVerdict } from './utils/verdict.js'
+import { StockSearch, SectorOverlap, Concentration, MonthChange, Tip } from './components/Insights.jsx'
+import { ThemeToggle, RupeeInput, SavedComparisons, Alternatives } from './components/Extras.jsx'
 import CasImport from './components/CasImport.jsx'
 import FundSlot from './components/FundSlot.jsx'
 import AllocationPanel from './components/AllocationPanel.jsx'
@@ -172,6 +174,7 @@ export default function App() {
             <button onClick={() => window.print()} disabled={!model.ready} className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
               <Printer size={15} /> Save as PDF
             </button>
+            <ThemeToggle />
             <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
               <Trash2 size={15} /> Clear all
             </button>
@@ -252,7 +255,10 @@ export default function App() {
                 <CommonStocksTable funds={model.funds} rows={model.common} minFunds={minFunds} setMinFunds={setMinFunds} />
               </Card>
 
-              <AllocationPanel items={items} alloc={alloc} onChange={setAllocAt} onAutoBalance={doAutoBalance} />
+              <div>
+                <AllocationPanel items={items} alloc={alloc} onChange={setAllocAt} onAutoBalance={doAutoBalance} />
+                <RupeeInput items={items} onApply={(m) => setAlloc((al) => al.map((x, k) => (k in m ? m[k] : x)))} />
+              </div>
 
               {verdict && (
                 <div
@@ -265,7 +271,7 @@ export default function App() {
               )}
 
               <div className="rounded-xl border border-orange-200 bg-orange-50 p-4" aria-live="polite">
-                <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">How many funds do you really own?</div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">How many funds do you really own?<Tip text="Effective number of funds: 1 means everything is effectively one fund, higher means more independent holdings. Based on shared stocks and your allocation." /></div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-3">
                   <span className="text-4xl font-bold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
                   <span className="text-slate-800">{neffTakeaway(model.neff, model.funds.length)}</span>
@@ -282,6 +288,15 @@ export default function App() {
                 </Card>
               </div>
 
+              <div className="grid gap-5 lg:grid-cols-2">
+                <Card title="Sector overlap" subtitle="How much each pair shares by sector, not by stock.">
+                  <SectorOverlap funds={model.funds} />
+                </Card>
+                <Card title="Concentration" subtitle="How top-heavy your combined portfolio is.">
+                  <Concentration lt={model.lt} />
+                </Card>
+              </div>
+
               <Card title="Look-through portfolio" subtitle="What you own underneath, given your allocation. Updates as you move the sliders.">
                 <LookThroughView lt={model.lt} />
               </Card>
@@ -289,6 +304,23 @@ export default function App() {
           )}
         </>
       )}
+
+      {model.funds.length > 0 && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Card title="Who holds this stock?" subtitle="Type a company to see which of your funds hold it and at what weight.">
+            <StockSearch funds={model.funds} />
+          </Card>
+          <Card title="Month on month" subtitle="What changed since the last monthly disclosure.">
+            <MonthChange funds={model.funds} codes={model.funds.map((f) => f.schemeCode)} />
+          </Card>
+        </div>
+      )}
+      {model.funds.length > 0 && (
+        <Card title="Lower-overlap funds in the same category" subtitle="Ranks funds from the same SEBI category by how much they overlap with one of yours. Funds with no data here are left out.">
+          <Alternatives funds={model.funds} master={master} />
+        </Card>
+      )}
+      <SavedComparisons query={shareQuery} onLoad={(q) => { window.location.search = `?${q}` }} />
 
       <Methodology />
       <footer className="pb-6 text-center text-xs text-slate-500">

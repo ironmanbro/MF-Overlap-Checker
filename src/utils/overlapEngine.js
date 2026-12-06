@@ -45,6 +45,7 @@ export function normalizeFund(fund) {
     }))
     .sort((a, b) => b.weightPct - a.weightPct)
   return {
+    schemeCode: fund.schemeCode || '',
     fundName: fund.fundName || 'Unnamed fund',
     label: shortFundName(fund.fundName || 'Unnamed fund'),
     sourceLabel: fund.sourceLabel || '',

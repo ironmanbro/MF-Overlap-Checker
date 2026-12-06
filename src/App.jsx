@@ -1,3 +1,4 @@
+import { asOfMismatch } from './utils/asOf.js'
 import { useEffect, useMemo, useState } from 'react'
 import { Download, FlaskConical, Trash2, Layers, ShieldAlert } from 'lucide-react'
 import { SAMPLE_FUNDS } from './data/sampleFunds.js'
@@ -89,6 +90,7 @@ export default function App() {
     })
   }
 
+  const asOf = asOfMismatch(slots)
   const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].fundName }))
 
   return (
@@ -126,6 +128,18 @@ export default function App() {
           </div>
         )}
       </header>
+
+      {asOf && (
+        <div className="mb-4 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+          <ShieldAlert size={18} className="mt-0.5 shrink-0" />
+          <span>
+            <strong>These funds have different as-of dates.</strong>{' '}
+            {asOf.dates.length > 1 && <>Holdings range from {asOf.dates[0]} to {asOf.dates[asOf.dates.length - 1]}. </>}
+            {asOf.missing.length > 0 && <>No date for: {asOf.missing.join(', ')}. </>}
+            Overlap compares snapshots from different months, so treat it as approximate.
+          </span>
+        </div>
+      )}
 
       <Card title="1. Your funds" subtitle="Up to 5 funds. Search any Indian scheme by name. If its holdings are not on file, upload the AMC monthly portfolio (.xlsx/.csv). Check the as-of date and source URL before exporting.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

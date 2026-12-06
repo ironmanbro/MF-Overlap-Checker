@@ -33,13 +33,16 @@ AMC_FOLDERS = {
 
 
 def main():
+    # Fallback month-end for files that carry no date, e.g.  python scripts/update_monthly.py 2026-10-31
+    as_of = sys.argv[1] if len(sys.argv) > 1 else ""
+    extra = ["--as-of", as_of] if as_of else []
     failed = 0
     for folder, (amc, url) in AMC_FOLDERS.items():
         files = sorted((ROOT / "raw" / folder).glob("*.xls*"))
         pdfs = sorted((ROOT / "raw" / folder).glob("*.pdf"))
         if pdfs:
             print(f"[{folder}] parsing {len(pdfs)} PDF(s) for {amc}")
-            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "parse_amc_pdf.py"), *map(str, pdfs), "--amc", amc, "--source-url", url])
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "parse_amc_pdf.py"), *map(str, pdfs), "--amc", amc, "--source-url", url, *extra])
             failed += r.returncode != 0
         if not files and pdfs:
             continue
@@ -47,7 +50,7 @@ def main():
             print(f"[{folder}] no files in raw/{folder}/, skipping")
             continue
         print(f"[{folder}] parsing {len(files)} file(s) for {amc}")
-        r = subprocess.run([sys.executable, str(PARSER), *map(str, files), "--amc", amc, "--source-url", url])
+        r = subprocess.run([sys.executable, str(PARSER), *map(str, files), "--amc", amc, "--source-url", url, *extra])
         failed += r.returncode != 0
     sys.exit(1 if failed else 0)
 

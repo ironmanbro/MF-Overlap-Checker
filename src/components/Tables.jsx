@@ -50,7 +50,7 @@ export function HoldingsView({ funds }) {
                 <td className={td}>{h.sector}</td>
                 <td className={`${td} text-right tabular-nums`}>{h.weightPct.toFixed(2)}</td>
                 {funds.length > 1 && (
-                  <td className={`${td} text-right tabular-nums ${heldBy.get(h.isin) > 1 ? 'font-semibold text-orange-700' : 'text-slate-600'}`}>
+                  <td className={`${td} text-right tabular-nums ${heldBy.get(h.isin) > 1 ? 'font-semibold text-red-700' : 'text-slate-600'}`}>
                     {heldBy.get(h.isin)} of {funds.length}
                   </td>
                 )}

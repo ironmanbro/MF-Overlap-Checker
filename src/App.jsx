@@ -7,7 +7,6 @@ import {
   normalizeFund,
   overlapMatrix,
   effectiveNumberOfFunds,
-  neffTakeaway,
   commonStocks,
   lookThrough,
   autoBalance,
@@ -16,7 +15,7 @@ import {
 import { loadSchemesMaster, resolveHoldings } from './utils/resolveFund.js'
 import { encodeState, decodeState } from './utils/shareState.js'
 import { overlapVerdict } from './utils/verdict.js'
-import { StockSearch, SectorOverlap, Concentration, MonthChange, Tip } from './components/Insights.jsx'
+import { StockSearch, SectorOverlap, Concentration, MonthChange } from './components/Insights.jsx'
 import { ThemeToggle, RupeeInput, SavedComparisons, Alternatives } from './components/Extras.jsx'
 import CasImport from './components/CasImport.jsx'
 import FundSlot from './components/FundSlot.jsx'
@@ -24,14 +23,18 @@ import AllocationPanel from './components/AllocationPanel.jsx'
 import Heatmap from './components/Heatmap.jsx'
 import NetworkMap from './components/NetworkMap.jsx'
 import { HoldingsView, CommonStocksTable, LookThroughView } from './components/Tables.jsx'
-import Methodology from './components/Methodology.jsx'
+import Disclosure from './components/Disclosure.jsx'
+import KpiRibbon from './components/KpiRibbon.jsx'
+import PresetBar from './components/PresetBar.jsx'
+import PairDrawer from './components/PairDrawer.jsx'
+import { computeKpis } from './utils/kpis.js'
 
 const SLOTS = 5
 
 function Card({ title, subtitle, children }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+    <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
       {subtitle && <p className="mb-3 text-xs text-slate-600">{subtitle}</p>}
       <div className={subtitle ? '' : 'mt-3'}>{children}</div>
     </section>
@@ -46,7 +49,11 @@ export default function App() {
   const [masterError, setMasterError] = useState(false)
 
   const [hydrated, setHydrated] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [toast, setToast] = useState('')
+  const [preset, setPreset] = useState(null)
+  const [presetLoading, setPresetLoading] = useState(null)
+  const [pair, setPair] = useState(null) // {i, j} indexes into model.funds
+  const toastTimer = useRef(null)
   const restored = useRef(false)
 
   useEffect(() => {
@@ -92,11 +99,15 @@ export default function App() {
     }
   }, [shareQuery, hydrated])
 
+  const showToast = (text) => {
+    setToast(text)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(''), 2200)
+  }
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      showToast('Copied!')
     } catch {
       window.prompt('Copy this link', window.location.href)
     }
@@ -110,16 +121,39 @@ export default function App() {
     const ready = funds.length >= 2
     const matrix = ready ? overlapMatrix(funds) : null
     const neff = ready ? effectiveNumberOfFunds(a, matrix) : null
+    const common3 = funds.length >= 3 ? commonStocks(funds, 3).length : 0
     const common = funds.length ? commonStocks(funds, Math.min(minFunds, Math.max(2, funds.length))) : []
     const lt = funds.length ? lookThrough(funds, a) : { stocks: [], sectors: [], allStocks: [], allSectors: [] }
-    return { activeIdx, funds, a, ready, matrix, neff, common, lt }
+    return { activeIdx, funds, a, ready, matrix, neff, common, common3, lt }
   }, [slots, alloc, minFunds])
 
   const updateSlot = (i, fund) => {
+    setPreset(null)
     setSlots((s) => s.map((x, k) => (k === i ? fund : x)))
   }
   const clearSlot = (i) => updateSlot(i, null)
+  const loadPreset = async (p) => {
+    if (!master) return
+    setPresetLoading(p.id)
+    try {
+      const funds = await Promise.all(
+        p.funds.map(async (c) => {
+          const sch = master.schemes.find((x) => x.schemeCode === c)
+          if (!sch) throw new Error(`scheme ${c} not in master list`)
+          return (await resolveHoldings(sch)).fund
+        }),
+      )
+      setSlots(Array.from({ length: SLOTS }, (_, i) => funds[i] || null))
+      setAlloc(Array(SLOTS).fill(20))
+      setPreset(p.id)
+    } catch (e) {
+      showToast(`Could not load case study: ${e.message}`)
+    } finally {
+      setPresetLoading(null)
+    }
+  }
   const loadSample = () => {
+    setPreset(null)
     setSlots(SAMPLE_FUNDS.map((f) => ({ ...f, isSample: true })))
     setAlloc(Array(SLOTS).fill(20))
   }
@@ -129,6 +163,7 @@ export default function App() {
     setAlloc(Array.from({ length: SLOTS }, (_, i) => al[i] ?? 20))
   }
   const clearAll = () => {
+    setPreset(null)
     setSlots(Array(SLOTS).fill(null))
   }
   const setAllocAt = (slot, v) => setAlloc((al) => al.map((x, k) => (k === slot ? v : x)))
@@ -158,16 +193,20 @@ export default function App() {
   const visible = Math.min(SLOTS, Math.max(2, lastFilled + 2))
   const verdict = overlapVerdict(model.funds, model.matrix)
   const asOf = asOfMismatch(slots)
+  const kpis = computeKpis({ funds: model.funds, neff: model.neff, lt: model.lt, common3: model.common3 })
   const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].label }))
 
   return (
-    <main id="main" className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-slate-800">
+    <main id="main" className="mx-auto max-w-7xl space-y-5 px-4 py-6 text-slate-800">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <Layers className="text-orange-600" />
-          <h1 className="text-2xl font-semibold text-slate-900">Mutual Fund Overlap Checker</h1>
+          <Layers className="text-emerald-600" />
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Portfolio analytics terminal</div>
+            <h1 className="text-2xl font-semibold text-slate-900">Mutual Fund Overlap Checker</h1>
+          </div>
           <div className="ml-auto flex flex-wrap gap-2">
-            <button onClick={loadSample} className="inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-white min-h-11 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
+            <button onClick={loadSample} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100">
               <FlaskConical size={15} /> Try an example
             </button>
             {master && <CasImport master={master} onImport={importCas} />}
@@ -184,7 +223,7 @@ export default function App() {
               title={shareQuery ? 'Copy a link to this comparison' : 'Add a fund from search to get a link'}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Link2 size={15} /> {copied ? 'Link copied' : 'Copy link'}
+              <Link2 size={15} /> Copy Analysis Link
             </button>
             <button
               onClick={doExport}
@@ -221,12 +260,15 @@ export default function App() {
       )}
 
       <Card title="1. Your funds" subtitle="Search by fund name and add 2 to 5. If a fund has no data, drop its AMC monthly portfolio file.">
+        <div className="mb-4"><PresetBar active={preset} loading={presetLoading} disabled={!master} onPick={loadPreset} /></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {slots.slice(0, visible).map((f, i) => (
             <FundSlot key={i} index={i} fund={f} master={master} masterError={masterError} onChange={(nf) => updateSlot(i, nf)} onClear={() => clearSlot(i)} />
           ))}
         </div>
       </Card>
+
+      {model.ready && <KpiRibbon k={kpis} />}
 
       {model.funds.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
@@ -236,7 +278,7 @@ export default function App() {
             <li>2. Read the overlap score and the common stocks.</li>
             <li>3. Move the sliders to match what you hold.</li>
           </ol>
-          <button onClick={loadSample} className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700">
+          <button onClick={loadSample} className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
             Try an example
           </button>
         </div>
@@ -269,18 +311,9 @@ export default function App() {
                 </div>
               )}
 
-              <div className="rounded-xl border border-orange-200 bg-orange-50 p-4" aria-live="polite">
-                <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">How many funds do you really own?<Tip text="Effective number of funds: 1 means everything is effectively one fund, higher means more independent holdings. Based on shared stocks and your allocation." /></div>
-                <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                  <span className="text-4xl font-semibold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
-                  <span className="text-slate-800">{neffTakeaway(model.neff, model.funds.length)}</span>
-                </div>
-                <p className="mt-1 text-xs text-slate-600">A rough guide to diversification by shared holdings. It describes overlap only and is not advice.</p>
-              </div>
-
               <div className="grid gap-5 lg:grid-cols-2">
                 <Card title="Overlap heatmap" subtitle="Share of each fund's portfolio that is the same stocks at the same or lower weight.">
-                  <Heatmap funds={model.funds} matrix={model.matrix} />
+                  <Heatmap funds={model.funds} matrix={model.matrix} onSelect={(i, j) => setPair({ i, j })} />
                 </Card>
                 <Card title="Overlap network" subtitle="Funds as nodes, line thickness = pairwise overlap.">
                   <NetworkMap funds={model.funds} matrix={model.matrix} />
@@ -321,10 +354,11 @@ export default function App() {
       )}
       <SavedComparisons query={shareQuery} onLoad={(q) => { window.location.search = `?${q}` }} />
 
-      <Methodology />
-      <footer className="pb-6 text-center text-xs text-slate-600">
-        Educational tool. Not investment advice. Verify figures against the AMC's own disclosure.
-      </footer>
+      <Disclosure funds={model.funds} />
+      <PairDrawer a={pair && model.funds[pair.i]} b={pair && model.funds[pair.j]} onClose={() => setPair(null)} />
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center">
+        {toast && <div className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-lg">{toast}</div>}
+      </div>
     </main>
   )
 }

@@ -34,7 +34,7 @@ export function StockSearch({ funds }) {
                 {funds.map((f, i) => {
                   const b = r.by.find((x) => x.fund === i)
                   return (
-                    <span key={i} className={`rounded-full px-2 py-0.5 text-xs ${b ? 'bg-orange-100 text-orange-900' : 'bg-slate-100 text-slate-600'}`}>
+                    <span key={i} className={`rounded-full px-2 py-0.5 text-xs ${b ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>
                       {f.label}: {b ? fmt(b.weight, 2) : 'not held'}
                     </span>
                   )
@@ -58,7 +58,7 @@ export function SectorOverlap({ funds }) {
       {pairs.map((p) => (
         <li key={`${p.i}-${p.j}`} className="flex items-center gap-2">
           <span className="w-2/5 truncate text-slate-700" title={`${funds[p.i].label} × ${funds[p.j].label}`}>{funds[p.i].label} × {funds[p.j].label}</span>
-          <span className="h-2 flex-1 rounded bg-slate-100"><span className="block h-2 rounded bg-orange-500" style={{ width: `${Math.min(100, p.v * 100)}%` }} /></span>
+          <span className="h-2 flex-1 rounded bg-slate-100"><span className="block h-2 rounded bg-amber-500" style={{ width: `${Math.min(100, p.v * 100)}%` }} /></span>
           <span className="w-12 text-right tabular-nums">{fmt(p.v * 100)}</span>
         </li>
       ))}

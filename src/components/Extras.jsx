@@ -84,7 +84,7 @@ export function SavedComparisons({ query, onLoad }) {
         <ul className="mt-2 divide-y divide-slate-100 text-sm">
           {list.map((s) => (
             <li key={s.name} className="flex items-center gap-2 py-2">
-              <button onClick={() => onLoad(s.q)} className="flex-1 truncate text-left text-orange-700 hover:underline">{s.name}</button>
+              <button onClick={() => onLoad(s.q)} className="flex-1 truncate text-left text-slate-800 underline-offset-2 hover:underline">{s.name}</button>
               <button aria-label={`Delete ${s.name}`} onClick={() => persist(list.filter((x) => x.name !== s.name))} className="-m-2 p-2 text-slate-600 hover:text-red-600"><Trash2 size={14} /></button>
             </li>
           ))}

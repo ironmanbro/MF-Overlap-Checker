@@ -75,7 +75,7 @@ export default function NetworkMap({ funds, matrix }) {
           max="100"
           value={threshold}
           onChange={(e) => setThreshold(Number(e.target.value))}
-          className="h-8 w-48 accent-orange-600"
+          className="h-8 w-48 accent-amber-600"
         />
         <span className="tabular-nums w-10">{threshold}%</span>
         <span className="text-slate-600">

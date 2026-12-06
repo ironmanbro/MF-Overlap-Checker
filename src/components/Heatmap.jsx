@@ -3,11 +3,11 @@ import { topPairStocks } from '../utils/overlapEngine.js'
 
 const short = (s, n = 18) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
 
-// One-hue sequential ramp (light orange -> deep brown-orange). v in 0..1, 0.8+ is full dark.
+// Diverging-to-warm ramp: low overlap emerald-100, mid amber #F59E0B, high crimson #DC2626. v in 0..1, 0.8+ is full crimson.
 const STOPS = [
-  [255, 237, 213], // orange-100
-  [249, 115, 22], // orange-500
-  [124, 45, 18], // orange-900
+  [209, 250, 229], // emerald-100
+  [245, 158, 11], // amber
+  [220, 38, 38], // crimson
 ]
 export function heatColor(v) {
   const t = Math.max(0, Math.min(1, v / 0.8)) * 2
@@ -29,7 +29,7 @@ export const heatText = (v) => {
   return (1.05) / (L + 0.05) >= (L + 0.05) / 0.06 ? '#ffffff' : '#431407'
 }
 
-export default function Heatmap({ funds, matrix }) {
+export default function Heatmap({ funds, matrix, onSelect }) {
   const [active, setActive] = useState(null) // {i,j}
   const n = funds.length
   const cell = 76
@@ -71,14 +71,17 @@ export default function Heatmap({ funds, matrix }) {
               <g
                 tabIndex={0}
                 role="button"
-                aria-label={self ? `${funds[i].label} with itself, 100%` : `${funds[i].label} and ${funds[j].label}: ${(v * 100).toFixed(1)}% overlap`}
+                aria-label={self ? `${funds[i].label} with itself, 100%` : `${funds[i].label} and ${funds[j].label}: ${(v * 100).toFixed(1)}% overlap. Open details`}
                 onFocus={() => setActive({ i, j })}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setActive({ i, j })}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setActive({ i, j }), !self && onSelect && onSelect(i, j))}
                 key={`${i}-${j}`}
                 onMouseEnter={() => setActive({ i, j })}
                 onMouseLeave={() => setActive(null)}
-                onClick={() => setActive({ i, j })}
-                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  setActive({ i, j })
+                  if (!self && onSelect) onSelect(i, j)
+                }}
+                style={{ cursor: self ? 'default' : 'pointer' }}
               >
                 <rect
                   x={left + j * cell}
@@ -86,7 +89,7 @@ export default function Heatmap({ funds, matrix }) {
                   width={cell - 2}
                   height={cell - 2}
                   rx="4"
-                  fill={self ? '#e2e8f0' : heatColor(v)}
+                  fill={self ? '#E2E8F0' : heatColor(v)}
                   stroke={isActive ? '#0f172a' : 'white'}
                   strokeWidth={isActive ? 2 : 1}
                 />
@@ -126,7 +129,7 @@ export default function Heatmap({ funds, matrix }) {
           </>
         ) : (
           <div className="text-slate-600">
-            {active ? 'A fund compared with itself is always 100%.' : 'Hover or tap a cell to see the top 3 overlapping stocks for that pair.'}
+            {active ? 'A fund compared with itself is always 100%.' : 'Hover for the top 3 overlapping stocks. Click any off-diagonal cell to open every shared ISIN for that pair.'}
           </div>
         )}
       </div>

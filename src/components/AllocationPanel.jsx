@@ -34,7 +34,7 @@ export default function AllocationPanel({ items, alloc, onChange, onAutoBalance 
                 max="100"
                 value={alloc[it.slot]}
                 onChange={(e) => onChange(it.slot, Number(e.target.value))}
-                className="h-8 w-full accent-orange-600"
+                className="h-8 w-full accent-amber-600"
                 aria-label={`Allocation to ${it.name}`}
               />
             </span>

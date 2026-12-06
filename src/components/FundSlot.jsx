@@ -115,7 +115,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
   }
 
   const set = (k) => (e) => onChange({ ...(fund || { holdings: [] }), [k]: e.target.value })
-  const field = 'w-full rounded border border-slate-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+  const field = 'w-full rounded border border-slate-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400'
   const needsFile = fund && fund.holdings.length === 0
 
   return (
@@ -137,7 +137,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
       </div>
 
       <div ref={box} className="relative mb-2">
-        <div className="flex items-center gap-2 rounded border border-slate-300 px-2 focus-within:ring-2 focus-within:ring-orange-400">
+        <div className="flex items-center gap-2 rounded border border-slate-300 px-2 focus-within:ring-2 focus-within:ring-amber-400">
           {busy ? <Loader2 size={14} className="animate-spin text-slate-600" /> : <Search size={14} className="text-slate-600" />}
           <input
             role="combobox"
@@ -186,7 +186,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
                     e.preventDefault()
                     choose(s)
                   }}
-                  className={`cursor-pointer px-3 py-2 text-xs ${i === active ? 'bg-orange-50' : ''}`}
+                  className={`cursor-pointer px-3 py-2 text-xs ${i === active ? 'bg-amber-50' : ''}`}
                 >
                   <div className="font-medium text-slate-800">{s.name}</div>
                   <div className="text-slate-600">
@@ -206,8 +206,8 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
             {fund.amcName && <span>{fund.amcName.replace(/ Mutual Fund$/i, '')}</span>}
             <span aria-hidden="true">·</span>
-            <span className={fund.asOfDate ? 'text-emerald-800' : 'rounded bg-amber-100 px-1.5 py-0.5 text-amber-900'}>
-              {fund.asOfDate ? `as of ${fund.asOfDate}` : 'date missing'}
+            <span className={`rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium ${fund.asOfDate ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-100 text-amber-900'}`}>
+              {fund.asOfDate ? `As of ${fund.asOfDate}` : 'As of: date missing'}
             </span>
             <span aria-hidden="true">·</span>
             <span>{fund.sourceLabel || (fund.sourceUrl ? 'AMC file' : 'source not set')}</span>
@@ -279,7 +279,7 @@ What looks wrong:
           handleFile(e.dataTransfer.files[0])
         }}
         onClick={() => input.current?.click()}
-        className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-xs ${drag ? 'border-orange-500 bg-orange-50' : 'border-slate-300 text-slate-600 hover:border-orange-400'}`}
+        className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-xs ${drag ? 'border-amber-500 bg-amber-50' : 'border-slate-300 text-slate-600 hover:border-amber-400'}`}
       >
         <Upload size={14} />
         <span>{fund && fund.holdings.length ? 'Replace with your own AMC file (.xlsx/.csv)' : 'Not found? Drop the AMC file (.xlsx/.csv) here'}</span>

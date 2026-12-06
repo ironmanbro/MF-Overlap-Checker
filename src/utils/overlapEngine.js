@@ -1,3 +1,4 @@
+import { shortFundName } from './names.js'
 // Pure maths for the Mutual Fund Overlap Checker. No React, no I/O.
 // Weights inside a normalised fund are in percent (sum = 100).
 // Overlap matrix and allocations are decimals (0..1).
@@ -45,6 +46,8 @@ export function normalizeFund(fund) {
     .sort((a, b) => b.weightPct - a.weightPct)
   return {
     fundName: fund.fundName || 'Unnamed fund',
+    label: shortFundName(fund.fundName || 'Unnamed fund'),
+    sourceLabel: fund.sourceLabel || '',
     amcName: fund.amcName || '',
     asOfDate: fund.asOfDate || '',
     sourceUrl: fund.sourceUrl || '',

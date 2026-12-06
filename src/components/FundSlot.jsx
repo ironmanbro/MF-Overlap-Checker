@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Upload, X, AlertTriangle, Search, Loader2, ExternalLink } from 'lucide-react'
+import { Upload, X, AlertTriangle, Search, Loader2, ExternalLink, ChevronDown } from 'lucide-react'
 import { parseHoldingsFile } from '../utils/parseUpload.js'
 import { searchSchemes, resolveHoldings } from '../utils/resolveFund.js'
 
@@ -17,6 +17,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null) // {type:'ok'|'err'|'info', text}
   const [drag, setDrag] = useState(false)
+  const [edit, setEdit] = useState(false)
   const input = useRef(null)
   const box = useRef(null)
 
@@ -115,7 +116,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
             aria-autocomplete="list"
             aria-label={`Search fund for slot ${index + 1}`}
             className="w-full py-1 text-sm outline-none"
-            placeholder={masterError ? 'Search unavailable' : master ? `Search ${master.count.toLocaleString()} Indian schemes…` : 'Loading schemes…'}
+            placeholder={masterError ? 'Search unavailable' : master ? (fund ? 'Change fund…' : 'Add a fund, e.g. "parag parikh flexi"') : 'Loading schemes…'}
             value={query}
             disabled={!master}
             onChange={(e) => {
@@ -159,13 +160,32 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
         {masterError && <p className="mt-1 text-xs text-red-600">Could not load the scheme list. You can still upload a file.</p>}
       </div>
 
-      {fund && (
+      {fund && fund.holdings.length > 0 && (
+        <div className="mb-2">
+          <div className="text-sm font-semibold text-slate-800" title={fund.fundName}>{fund.fundName || 'Unnamed fund'}</div>
+          <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
+            {fund.amcName && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{fund.amcName.replace(/ Mutual Fund$/i, '')}</span>}
+            <span className={`rounded-full px-2 py-0.5 ${fund.asOfDate ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+              {fund.asOfDate ? `as of ${fund.asOfDate}` : 'date missing'}
+            </span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{fund.sourceLabel || (fund.sourceUrl ? 'AMC file' : 'source not set')}</span>
+          </div>
+        </div>
+      )}
+
+      {fund && (fund.holdings.length === 0 || !fund.schemeCode || edit) ? (
         <div className="mb-2 grid gap-1.5">
           <input className={field} placeholder="Fund name" value={fund.fundName || ''} onChange={set('fundName')} aria-label="Fund name" />
           <input className={field} placeholder="AMC name" value={fund.amcName || ''} onChange={set('amcName')} aria-label="AMC name" />
           <input className={field} type="date" value={fund.asOfDate || ''} onChange={set('asOfDate')} aria-label="As of date" />
           <input className={field} placeholder="Source URL" value={fund.sourceUrl || ''} onChange={set('sourceUrl')} aria-label="Source URL" />
         </div>
+      ) : (
+        fund && fund.schemeCode && (
+          <button onClick={() => setEdit(true)} className="mb-2 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
+            <ChevronDown size={12} /> Edit details
+          </button>
+        )
       )}
 
       {needsFile && (
@@ -193,7 +213,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
         className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-xs ${drag ? 'border-orange-500 bg-orange-50' : 'border-slate-300 text-slate-500 hover:border-orange-400'}`}
       >
         <Upload size={14} />
-        <span>{fund && fund.holdings.length ? `${fund.holdings.length} rows. Drop an .xlsx/.csv to replace` : 'Or drop an AMC .xlsx / .csv here'}</span>
+        <span>{fund && fund.holdings.length ? 'Replace with your own AMC file (.xlsx/.csv)' : 'Not found? Drop the AMC file (.xlsx/.csv) here'}</span>
         <input ref={input} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => handleFile(e.target.files[0])} />
       </div>
 

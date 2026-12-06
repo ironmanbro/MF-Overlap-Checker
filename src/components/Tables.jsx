@@ -4,7 +4,7 @@ const pct = (x, d = 2) => (x > 0 ? x.toFixed(d) : '–')
 const th = 'px-2 py-1.5 text-left text-xs font-semibold text-slate-600 whitespace-nowrap'
 const td = 'px-2 py-1.5 text-sm text-slate-800'
 
-const shortName = (s) => (s.length > 14 ? s.slice(0, 13) + '…' : s)
+const shortName = (s) => (s.length > 24 ? s.slice(0, 23) + '…' : s)
 
 export function HoldingsView({ funds }) {
   const [sel, setSel] = useState(0)
@@ -21,7 +21,7 @@ export function HoldingsView({ funds }) {
             onClick={() => setSel(i)}
             className={`rounded-full px-3 py-1 text-xs font-medium ${i === idx ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
-            {i + 1}. {shortName(g.fundName)}
+            {i + 1}. {shortName(g.label)}
           </button>
         ))}
       </div>

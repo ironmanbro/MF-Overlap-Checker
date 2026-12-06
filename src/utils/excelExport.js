@@ -44,7 +44,7 @@ export function buildWorkbook({ funds, alloc, matrix, common, minFunds, lookThro
 
   // Sources
   const src = [['Fund', 'AMC', 'As Of', 'Source URL']]
-  funds.forEach((f) => src.push([f.fundName, f.amcName, f.asOfDate || 'NOT FOUND', f.sourceUrl || 'NOT FOUND']))
+  funds.forEach((f) => src.push([f.fundName, f.amcName, f.asOfDate || 'NOT FOUND', f.sourceUrl || (f.sourceLabel ? `${f.sourceLabel} (verify against the AMC disclosure)` : 'NOT FOUND')]))
   src.push([])
   src.push(['Educational portfolio analytics only. Not investment advice. No buy, sell, switch or hold view is expressed.'])
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(src), 'Sources')

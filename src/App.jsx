@@ -34,7 +34,7 @@ function Card({ title, subtitle, children }) {
 }
 
 export default function App() {
-  const [slots, setSlots] = useState(() => SAMPLE_FUNDS.map((f) => ({ ...f, isSample: true })))
+  const [slots, setSlots] = useState(() => Array(SLOTS).fill(null))
   const [alloc, setAlloc] = useState(Array(SLOTS).fill(20))
   const [minFunds, setMinFunds] = useState(3)
   const [master, setMaster] = useState(null)
@@ -90,8 +90,10 @@ export default function App() {
     })
   }
 
+  const lastFilled = slots.reduce((m, f, i) => (f ? i : m), -1)
+  const visible = Math.min(SLOTS, Math.max(2, lastFilled + 2))
   const asOf = asOfMismatch(slots)
-  const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].fundName }))
+  const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].label }))
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-slate-800">
@@ -100,8 +102,8 @@ export default function App() {
           <Layers className="text-orange-600" />
           <h1 className="text-2xl font-bold text-slate-900">Mutual Fund Overlap Checker</h1>
           <div className="ml-auto flex flex-wrap gap-2">
-            <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
-              <FlaskConical size={15} /> Load Sample Indian Equity Portfolio
+            <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
+              <FlaskConical size={15} /> Try an example
             </button>
             <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
               <Trash2 size={15} /> Clear all
@@ -116,8 +118,8 @@ export default function App() {
           </div>
         </div>
         <p className="text-sm text-slate-600">
-          See what each mutual fund holds and which stocks several funds share. Upload each AMC's monthly portfolio file, or start from the sample. Everything runs in your
-          browser; no file leaves your device. Educational analytics only. No buy, sell, switch or hold views.
+          Pick 2 to 5 Indian mutual funds and see which stocks they share. Holdings are the AMCs' monthly disclosures. Files you upload are read in your browser and are never sent to a server.
+          Educational only: no buy, sell, switch or hold views.
         </p>
         {slots.some((f) => f?.isSample) && (
           <div className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="note">
@@ -141,16 +143,16 @@ export default function App() {
         </div>
       )}
 
-      <Card title="1. Your funds" subtitle="Up to 5 funds. Search any Indian scheme by name. If its holdings are not on file, upload the AMC monthly portfolio (.xlsx/.csv). Check the as-of date and source URL before exporting.">
+      <Card title="1. Your funds" subtitle="Search by fund name and add 2 to 5. If a fund has no data, drop its AMC monthly portfolio file.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {slots.map((f, i) => (
+          {slots.slice(0, visible).map((f, i) => (
             <FundSlot key={i} index={i} fund={f} master={master} masterError={masterError} onChange={(nf) => updateSlot(i, nf)} onClear={() => clearSlot(i)} />
           ))}
         </div>
       </Card>
 
       {model.funds.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">Add at least two funds, or load the sample, to see results.</p>
+        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">Add two funds above to see their overlap. New here? Click “Try an example”.</p>
       ) : (
         <>
           <Card title="2. Holdings" subtitle="Stocks in each fund. The last column shows how many of your funds also hold the stock.">

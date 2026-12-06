@@ -79,7 +79,12 @@ export async function resolveHoldings(scheme) {
   const q = new URLSearchParams({ schemeCode: scheme.schemeCode })
   if (scheme.isin) q.set('isin', scheme.isin)
   const t2 = await fetchJson(`/api/holdings?${q}`).catch(() => null)
-  if (validFund(t2)) return { tier: 2, fund: { ...base, ...t2, fundName: t2.fundName || base.fundName, amcName: t2.amcName || base.amcName } }
+  if (validFund(t2))
+    return {
+      tier: 2,
+      // Keep our own name (it carries Direct/Regular) and AMC; take only data from the API.
+      fund: { ...base, asOfDate: t2.asOfDate || '', holdings: t2.holdings, sourceUrl: '', sourceLabel: 'Live holdings API' },
+    }
 
   return { tier: 3, fund: base }
 }

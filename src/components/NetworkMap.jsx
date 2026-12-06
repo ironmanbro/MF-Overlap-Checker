@@ -58,7 +58,7 @@ export default function NetworkMap({ funds, matrix }) {
                 {k + 1}
               </text>
               <text x={lx} y={ly + 4} textAnchor={anchor} fontSize="11" fill="#334155">
-                {short(funds[k].fundName)}
+                {short(funds[k].label)}
               </text>
             </g>
           )

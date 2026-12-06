@@ -39,10 +39,10 @@ export default function Heatmap({ funds, matrix }) {
               transform={`rotate(-40 ${left + k * cell + cell / 2} ${top - 8})`}
               fill="#334155"
             >
-              {short(f.fundName)}
+              {short(f.label, 24)}
             </text>
             <text x={left - 8} y={top + k * cell + cell / 2 + 3} fontSize="10" textAnchor="end" fill="#334155">
-              {short(f.fundName, 20)}
+              {short(f.label, 24)}
             </text>
           </g>
         ))}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Upload, X, AlertTriangle, Search, Loader2, ExternalLink, ChevronDown } from 'lucide-react'
 import { parseHoldingsFile } from '../utils/parseUpload.js'
 import { searchSchemes, resolveHoldings } from '../utils/resolveFund.js'
+import { fetchNav } from '../utils/nav.js'
 
 const TYPES = [
   ['', 'All types'],
@@ -32,6 +33,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
   const [drag, setDrag] = useState(false)
   const [edit, setEdit] = useState(false)
   const [type, setType] = useState('')
+  const [nav, setNav] = useState(null)
   const input = useRef(null)
   const box = useRef(null)
 
@@ -43,6 +45,15 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
   const results = useMemo(() => (master ? searchSchemes(pool, query) : []), [master, pool, query])
 
   useEffect(() => setActive(0), [query])
+  const code = fund?.schemeCode
+  useEffect(() => {
+    let live = true
+    setNav(null)
+    if (code) fetchNav(code).then((n) => live && setNav(n))
+    return () => {
+      live = false
+    }
+  }, [code])
   useEffect(() => {
     const close = (e) => box.current && !box.current.contains(e.target) && setOpen(false)
     document.addEventListener('mousedown', close)
@@ -199,6 +210,15 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
             </span>
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{fund.sourceLabel || (fund.sourceUrl ? 'AMC file' : 'source not set')}</span>
           </div>
+          {nav && (
+            <div className="mt-1 text-xs text-slate-500" title="Past returns from the public NAV API. Not a forecast.">
+              NAV ₹{nav.nav.toFixed(2)} ({nav.navDate})
+              {[['1Y', nav.r1], ['3Y', nav.r3], ['5Y', nav.r5]].filter(([, v]) => v != null).map(([k, v]) => (
+                <span key={k} className="ml-2">{k} {v >= 0 ? '+' : ''}{v.toFixed(1)}%</span>
+              ))}
+              <span className="ml-1 opacity-70">· past, p.a.</span>
+            </div>
+          )}
         </div>
       )}
 

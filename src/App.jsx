@@ -1,6 +1,6 @@
 import { asOfMismatch } from './utils/asOf.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Link2, Trash2, Layers, ShieldAlert, Info } from 'lucide-react'
+import { Printer, Download, Link2, Trash2, Layers, ShieldAlert, Info } from 'lucide-react'
 import { FlaskConical } from 'lucide-react'
 import { SAMPLE_FUNDS } from './data/sampleFunds.js'
 import {
@@ -17,6 +17,7 @@ import { exportWorkbook } from './utils/excelExport.js'
 import { loadSchemesMaster, resolveHoldings } from './utils/resolveFund.js'
 import { encodeState, decodeState } from './utils/shareState.js'
 import { overlapVerdict } from './utils/verdict.js'
+import CasImport from './components/CasImport.jsx'
 import FundSlot from './components/FundSlot.jsx'
 import AllocationPanel from './components/AllocationPanel.jsx'
 import Heatmap from './components/Heatmap.jsx'
@@ -121,6 +122,11 @@ export default function App() {
     setSlots(SAMPLE_FUNDS.map((f) => ({ ...f, isSample: true })))
     setAlloc(Array(SLOTS).fill(20))
   }
+  const importCas = async (schemes, al) => {
+    const funds = await Promise.all(schemes.map(async (sch) => (await resolveHoldings(sch)).fund))
+    setSlots(Array.from({ length: SLOTS }, (_, i) => funds[i] || null))
+    setAlloc(Array.from({ length: SLOTS }, (_, i) => al[i] ?? 20))
+  }
   const clearAll = () => {
     setSlots(Array(SLOTS).fill(null))
   }
@@ -161,6 +167,10 @@ export default function App() {
           <div className="ml-auto flex flex-wrap gap-2">
             <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
               <FlaskConical size={15} /> Try an example
+            </button>
+            {master && <CasImport master={master} onImport={importCas} />}
+            <button onClick={() => window.print()} disabled={!model.ready} className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+              <Printer size={15} /> Save as PDF
             </button>
             <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
               <Trash2 size={15} /> Clear all

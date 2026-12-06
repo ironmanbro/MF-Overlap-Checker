@@ -6,11 +6,11 @@ const short = (s, n = 26) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
 export default function NetworkMap({ funds, matrix }) {
   const [threshold, setThreshold] = useState(20)
   const n = funds.length
-  const W = 700
+  const W = 760
   const H = 440
   const cx = W / 2
   const cy = H / 2 + 5
-  const R = 135
+  const R = 150
   const pos = funds.map((_, k) => {
     const ang = -Math.PI / 2 + (2 * Math.PI * k) / n
     return { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang), ang }
@@ -41,7 +41,7 @@ export default function NetworkMap({ funds, matrix }) {
                 <title>{`${funds[i].fundName} × ${funds[j].fundName}: ${(v * 100).toFixed(1)}%`}</title>
               </line>
               <rect x={mx - 20} y={my - 9} width="40" height="18" rx="4" fill="white" fillOpacity="0.9" />
-              <text x={mx} y={my + 4} fontSize="11" textAnchor="middle" fill="#7c2d12" fontWeight="600">
+              <text x={mx} y={my + 4} fontSize="13" textAnchor="middle" fill="#431407" fontWeight="600">
                 {(v * 100).toFixed(0)}%
               </text>
             </g>
@@ -57,7 +57,7 @@ export default function NetworkMap({ funds, matrix }) {
               <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="white">
                 {k + 1}
               </text>
-              <text x={lx} y={ly + 4} textAnchor={anchor} fontSize="11" fill="#334155">
+              <text x={lx} y={ly + 4} textAnchor={anchor} fontSize="14" fill="#334155">
                 {short(funds[k].label)}
               </text>
             </g>

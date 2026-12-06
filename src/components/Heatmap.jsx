@@ -3,13 +3,30 @@ import { topPairStocks } from '../utils/overlapEngine.js'
 
 const short = (s, n = 18) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
 
-// soft amber -> deep orange/red. v in 0..1
+// One-hue sequential ramp (light orange -> deep brown-orange). v in 0..1, 0.8+ is full dark.
+const STOPS = [
+  [255, 237, 213], // orange-100
+  [249, 115, 22], // orange-500
+  [124, 45, 18], // orange-900
+]
 export function heatColor(v) {
-  const t = Math.max(0, Math.min(1, v / 0.8))
-  const a = [254, 243, 199] // amber-100
-  const b = [185, 28, 28] // red-700
-  const c = a.map((x, i) => Math.round(x + (b[i] - x) * t))
+  const t = Math.max(0, Math.min(1, v / 0.8)) * 2
+  const k = Math.min(1, Math.floor(t))
+  const f = t - k
+  const c = STOPS[k].map((x, i) => Math.round(x + (STOPS[k + 1][i] - x) * f))
   return `rgb(${c[0]},${c[1]},${c[2]})`
+}
+const lum = (rgb) => {
+  const [r, g, b] = rgb.match(/\d+/g).map((x) => {
+    const c = Number(x) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+// Label colour with the better contrast on the cell.
+export const heatText = (v) => {
+  const L = lum(heatColor(v))
+  return (1.05) / (L + 0.05) >= (L + 0.05) / 0.06 ? '#ffffff' : '#431407'
 }
 
 export default function Heatmap({ funds, matrix }) {
@@ -18,7 +35,7 @@ export default function Heatmap({ funds, matrix }) {
   const cell = 76
   const left = 130
   const top = 110
-  const w = left + n * cell + 10
+  const w = left + n * cell + 80
   const h = top + n * cell + 10
 
   const tip =
@@ -49,8 +66,14 @@ export default function Heatmap({ funds, matrix }) {
         {matrix.map((row, i) =>
           row.map((v, j) => {
             const isActive = active && active.i === i && active.j === j
+            const self = i === j
             return (
               <g
+                tabIndex={0}
+                role="button"
+                aria-label={self ? `${funds[i].label} with itself, 100%` : `${funds[i].label} and ${funds[j].label}: ${(v * 100).toFixed(1)}% overlap`}
+                onFocus={() => setActive({ i, j })}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setActive({ i, j })}
                 key={`${i}-${j}`}
                 onMouseEnter={() => setActive({ i, j })}
                 onMouseLeave={() => setActive(null)}
@@ -63,7 +86,7 @@ export default function Heatmap({ funds, matrix }) {
                   width={cell - 2}
                   height={cell - 2}
                   rx="4"
-                  fill={heatColor(v)}
+                  fill={self ? '#e2e8f0' : heatColor(v)}
                   stroke={isActive ? '#0f172a' : 'white'}
                   strokeWidth={isActive ? 2 : 1}
                 />
@@ -73,9 +96,9 @@ export default function Heatmap({ funds, matrix }) {
                   fontSize="13"
                   fontWeight="600"
                   textAnchor="middle"
-                  fill={v > 0.45 ? 'white' : '#7c2d12'}
+                  fill={self ? '#475569' : heatText(v)}
                 >
-                  {(v * 100).toFixed(1)}%
+                  {self ? 'same' : `${(v * 100).toFixed(1)}%`}
                 </text>
                 <title>{`${funds[i].fundName} × ${funds[j].fundName}: ${(v * 100).toFixed(1)}%`}</title>
               </g>
@@ -111,6 +134,7 @@ export default function Heatmap({ funds, matrix }) {
         <span>0%</span>
         <div className="h-2 w-40 rounded" style={{ background: `linear-gradient(to right, ${heatColor(0)}, ${heatColor(0.4)}, ${heatColor(0.8)})` }} />
         <span>80%+</span>
+        <span className="ml-3 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded bg-slate-200" /> same fund</span>
       </div>
     </div>
   )

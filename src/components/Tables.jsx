@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 const pct = (x, d = 2) => (x > 0 ? x.toFixed(d) : '–')
 const th = 'px-2 py-1.5 text-left text-xs font-semibold text-slate-600 whitespace-nowrap'
-const td = 'px-2 py-1.5 text-sm text-slate-800'
+const td = 'px-2 py-2 text-sm text-slate-800'
 
 const shortName = (s) => (s.length > 24 ? s.slice(0, 23) + '…' : s)
 

@@ -9,7 +9,7 @@ const rowsToHoldings = (rows) => rows.map(([isin, stockName, weightPct, sector])
 export function Tip({ text }) {
   return (
     <span className="group relative ml-1 inline-block align-middle">
-      <span tabIndex={0} role="img" aria-label={text} className="inline-flex h-6 w-6 cursor-help items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600">?</span>
+      <span tabIndex={0} role="img" aria-label={text} className="inline-flex h-6 w-6 cursor-help items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-600">?</span>
       <span className="pointer-events-none absolute left-1/2 top-5 z-30 hidden w-56 -translate-x-1/2 rounded-lg bg-slate-900 p-2 text-xs font-normal text-white shadow-lg group-hover:block group-focus-within:block">{text}</span>
     </span>
   )

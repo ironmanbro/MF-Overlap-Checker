@@ -165,7 +165,7 @@ export default function App() {
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <Layers className="text-orange-600" />
-          <h1 className="text-2xl font-bold text-slate-900">Mutual Fund Overlap Checker</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Mutual Fund Overlap Checker</h1>
           <div className="ml-auto flex flex-wrap gap-2">
             <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-white min-h-11 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
               <FlaskConical size={15} /> Try an example
@@ -195,9 +195,8 @@ export default function App() {
             </button>
           </div>
         </div>
-        <p className="text-sm text-slate-600">
-          Pick 2 to 5 Indian mutual funds and see which stocks they share. Holdings are the AMCs' monthly disclosures. Files you upload are read in your browser and are never sent to a server.
-          Educational only: no buy, sell, switch or hold views.
+        <p className="max-w-[70ch] text-sm leading-relaxed text-slate-600">
+          Pick 2 to 5 Indian mutual funds and see which stocks they share. Holdings come from each AMC's monthly disclosure. Files you upload stay in your browser. Educational only: no buy, sell or hold views.
         </p>
         {slots.some((f) => f?.isSample) && (
           <div className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="note">
@@ -273,7 +272,7 @@ export default function App() {
               <div className="rounded-xl border border-orange-200 bg-orange-50 p-4" aria-live="polite">
                 <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">How many funds do you really own?<Tip text="Effective number of funds: 1 means everything is effectively one fund, higher means more independent holdings. Based on shared stocks and your allocation." /></div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                  <span className="text-4xl font-bold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
+                  <span className="text-4xl font-semibold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
                   <span className="text-slate-800">{neffTakeaway(model.neff, model.funds.length)}</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">A rough guide to diversification by shared holdings. It describes overlap only and is not advice.</p>

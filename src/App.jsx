@@ -32,7 +32,7 @@ function Card({ title, subtitle, children }) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      {subtitle && <p className="mb-3 text-xs text-slate-500">{subtitle}</p>}
+      {subtitle && <p className="mb-3 text-xs text-slate-600">{subtitle}</p>}
       <div className={subtitle ? '' : 'mt-3'}>{children}</div>
     </section>
   )
@@ -161,35 +161,35 @@ export default function App() {
   const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].label }))
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-slate-800">
+    <main id="main" className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-slate-800">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <Layers className="text-orange-600" />
           <h1 className="text-2xl font-bold text-slate-900">Mutual Fund Overlap Checker</h1>
           <div className="ml-auto flex flex-wrap gap-2">
-            <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
+            <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-white min-h-11 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">
               <FlaskConical size={15} /> Try an example
             </button>
             {master && <CasImport master={master} onImport={importCas} />}
-            <button onClick={() => window.print()} disabled={!model.ready} className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+            <button onClick={() => window.print()} disabled={!model.ready} className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
               <Printer size={15} /> Save as PDF
             </button>
             <ThemeToggle />
-            <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
+            <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100">
               <Trash2 size={15} /> Clear all
             </button>
             <button
               onClick={copyLink}
               disabled={!shareQuery}
               title={shareQuery ? 'Copy a link to this comparison' : 'Add a fund from search to get a link'}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Link2 size={15} /> {copied ? 'Link copied' : 'Copy link'}
             </button>
             <button
               onClick={doExport}
               disabled={!model.ready}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 min-h-11 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download size={15} /> Export Study Workbook (.xlsx)
             </button>
@@ -248,7 +248,7 @@ export default function App() {
           </Card>
 
           {!model.ready ? (
-            <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500">Add a second fund to compare overlap and common stocks.</p>
+            <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-600">Add a second fund to compare overlap and common stocks.</p>
           ) : (
             <>
               <Card title="3. Common stocks" subtitle="Stocks several of your funds hold at once.">
@@ -276,7 +276,7 @@ export default function App() {
                   <span className="text-4xl font-bold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
                   <span className="text-slate-800">{neffTakeaway(model.neff, model.funds.length)}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">A rough guide to diversification by shared holdings. It describes overlap only and is not advice.</p>
+                <p className="mt-1 text-xs text-slate-600">A rough guide to diversification by shared holdings. It describes overlap only and is not advice.</p>
               </div>
 
               <div className="grid gap-5 lg:grid-cols-2">
@@ -323,9 +323,9 @@ export default function App() {
       <SavedComparisons query={shareQuery} onLoad={(q) => { window.location.search = `?${q}` }} />
 
       <Methodology />
-      <footer className="pb-6 text-center text-xs text-slate-500">
+      <footer className="pb-6 text-center text-xs text-slate-600">
         Educational tool. Not investment advice. Verify figures against the AMC's own disclosure.
       </footer>
-    </div>
+    </main>
   )
 }

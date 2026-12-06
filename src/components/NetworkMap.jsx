@@ -75,10 +75,10 @@ export default function NetworkMap({ funds, matrix }) {
           max="100"
           value={threshold}
           onChange={(e) => setThreshold(Number(e.target.value))}
-          className="w-48 accent-orange-600"
+          className="h-8 w-48 accent-orange-600"
         />
         <span className="tabular-nums w-10">{threshold}%</span>
-        <span className="text-slate-500">
+        <span className="text-slate-600">
           Showing {edges.length} of {(n * (n - 1)) / 2} links. Thicker line = more overlap.
         </span>
       </div>

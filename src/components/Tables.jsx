@@ -25,7 +25,7 @@ export function HoldingsView({ funds }) {
           </button>
         ))}
       </div>
-      <p className="mb-2 text-xs text-slate-500">
+      <p className="mb-2 text-xs text-slate-600">
         {f.fundName} · {f.holdings.length} equity holdings · as of {f.asOfDate || 'NOT FOUND'}
         {f.skippedRows ? ` · ${f.skippedRows} rows skipped` : ''}. Weights rescaled so equity = 100%.
       </p>
@@ -44,13 +44,13 @@ export function HoldingsView({ funds }) {
           <tbody>
             {f.holdings.map((h, i) => (
               <tr key={h.isin} className="border-t border-slate-100">
-                <td className={`${td} text-slate-500`}>{i + 1}</td>
+                <td className={`${td} text-slate-600`}>{i + 1}</td>
                 <td className={td}>{h.stockName}</td>
                 <td className={`${td} font-mono text-xs`}>{h.isin}</td>
                 <td className={td}>{h.sector}</td>
                 <td className={`${td} text-right tabular-nums`}>{h.weightPct.toFixed(2)}</td>
                 {funds.length > 1 && (
-                  <td className={`${td} text-right tabular-nums ${heldBy.get(h.isin) > 1 ? 'font-semibold text-orange-700' : 'text-slate-500'}`}>
+                  <td className={`${td} text-right tabular-nums ${heldBy.get(h.isin) > 1 ? 'font-semibold text-orange-700' : 'text-slate-600'}`}>
                     {heldBy.get(h.isin)} of {funds.length}
                   </td>
                 )}
@@ -81,10 +81,10 @@ export function CommonStocksTable({ funds, rows, minFunds, setMinFunds }) {
             </option>
           ))}
         </select>
-        <span className="text-slate-500">· {rows.length} stocks. Average = mean weight over the funds that hold it.</span>
+        <span className="text-slate-600">· {rows.length} stocks. Average = mean weight over the funds that hold it.</span>
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">No stock is held by that many funds.</p>
+        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">No stock is held by that many funds.</p>
       ) : (
         <div className="max-h-96 overflow-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full">
@@ -109,7 +109,7 @@ export function CommonStocksTable({ funds, rows, minFunds, setMinFunds }) {
                   <td className={`${td} font-mono text-xs`}>{r.isin}</td>
                   <td className={td}>{r.sector}</td>
                   {r.weights.map((w, i) => (
-                    <td key={i} className={`${td} text-right tabular-nums ${w > 0 ? '' : 'text-slate-500'}`}>
+                    <td key={i} className={`${td} text-right tabular-nums ${w > 0 ? '' : 'text-slate-600'}`}>
                       {pct(w)}
                     </td>
                   ))}
@@ -143,10 +143,10 @@ export function LookThroughView({ lt }) {
         <div className="rounded-lg border border-slate-200 bg-white">
           {lt.stocks.map((s, i) => (
             <div key={s.isin} className="grid grid-cols-[1.5rem_1fr_4rem] items-center gap-2 border-t border-slate-100 px-2 py-1.5 first:border-t-0">
-              <span className="text-xs text-slate-500">{i + 1}</span>
+              <span className="text-xs text-slate-600">{i + 1}</span>
               <div>
                 <div className="text-sm text-slate-800">
-                  {s.stockName} <span className="text-xs text-slate-500">· {s.sector}</span>
+                  {s.stockName} <span className="text-xs text-slate-600">· {s.sector}</span>
                 </div>
                 <Bar value={s.weight} max={maxS} color="#ea580c" />
               </div>

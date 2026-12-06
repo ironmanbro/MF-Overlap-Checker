@@ -34,7 +34,7 @@ export default function CasImport({ master, onImport }) {
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
+      <button onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-sm hover:bg-slate-100">
         <FileUp size={15} /> Import my CAS
       </button>
       {open && (
@@ -42,7 +42,7 @@ export default function CasImport({ master, onImport }) {
           <p className="text-slate-600">Pick your CAMS/KFintech CAS PDF. It is read in your browser. Nothing is uploaded or saved. The password is only used to open the file.</p>
           <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="PDF password" autoComplete="off" className="w-full rounded border border-slate-300 px-2 py-1.5" />
           <input ref={ref} type="file" accept="application/pdf" disabled={busy} onChange={(e) => run(e.target.files?.[0])} className="w-full" />
-          {busy && <p className="text-slate-500">Reading…</p>}
+          {busy && <p className="text-slate-600">Reading…</p>}
           {msg && <p className="text-slate-700">{msg}</p>}
         </div>
       )}

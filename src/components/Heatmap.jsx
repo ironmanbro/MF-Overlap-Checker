@@ -121,16 +121,16 @@ export default function Heatmap({ funds, matrix }) {
                 ))}
               </ol>
             ) : (
-              <div className="text-slate-500">No common stocks.</div>
+              <div className="text-slate-600">No common stocks.</div>
             )}
           </>
         ) : (
-          <div className="text-slate-500">
+          <div className="text-slate-600">
             {active ? 'A fund compared with itself is always 100%.' : 'Hover or tap a cell to see the top 3 overlapping stocks for that pair.'}
           </div>
         )}
       </div>
-      <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+      <div className="mt-2 flex items-center gap-2 text-xs text-slate-600">
         <span>0%</span>
         <div className="h-2 w-40 rounded" style={{ background: `linear-gradient(to right, ${heatColor(0)}, ${heatColor(0.4)}, ${heatColor(0.8)})` }} />
         <span>80%+</span>

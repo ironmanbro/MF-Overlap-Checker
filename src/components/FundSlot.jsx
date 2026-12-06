@@ -128,7 +128,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
               setMsg(null)
               onClear()
             }}
-            className="-m-2 p-2 text-slate-500 hover:text-red-600"
+            className="-m-2 p-2 text-slate-600 hover:text-red-600"
             aria-label={`Clear fund ${index + 1}`}
           >
             <X size={16} />
@@ -138,7 +138,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
 
       <div ref={box} className="relative mb-2">
         <div className="flex items-center gap-1.5 rounded border border-slate-300 px-2 focus-within:ring-2 focus-within:ring-orange-400">
-          {busy ? <Loader2 size={14} className="animate-spin text-slate-500" /> : <Search size={14} className="text-slate-500" />}
+          {busy ? <Loader2 size={14} className="animate-spin text-slate-600" /> : <Search size={14} className="text-slate-600" />}
           <input
             role="combobox"
             aria-expanded={open && results.length > 0}
@@ -174,7 +174,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
             className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg"
           >
             {results.length === 0 ? (
-              <li className="px-3 py-2 text-xs text-slate-500">No scheme matches. Try fewer words, e.g. "hdfc flexi".</li>
+              <li className="px-3 py-2 text-xs text-slate-600">No scheme matches. Try fewer words, e.g. "hdfc flexi".</li>
             ) : (
               results.map((s, i) => (
                 <li
@@ -189,7 +189,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
                   className={`cursor-pointer px-3 py-1.5 text-xs ${i === active ? 'bg-orange-50' : ''}`}
                 >
                   <div className="font-medium text-slate-800">{s.name}</div>
-                  <div className="text-slate-500">
+                  <div className="text-slate-600">
                     {s.amc.replace(/ Mutual Fund$/i, '')} · {s.plan} · {s.category}
                   </div>
                 </li>
@@ -211,7 +211,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{fund.sourceLabel || (fund.sourceUrl ? 'AMC file' : 'source not set')}</span>
           </div>
           {nav && (
-            <div className="mt-1 text-xs text-slate-500" title="Past returns from the public NAV API. Not a forecast.">
+            <div className="mt-1 text-xs text-slate-600" title="Past returns from the public NAV API. Not a forecast.">
               NAV ₹{nav.nav.toFixed(2)} ({nav.navDate})
               {[['1Y', nav.r1], ['3Y', nav.r3], ['5Y', nav.r5]].filter(([, v]) => v != null).map(([k, v]) => (
                 <span key={k} className="ml-2 whitespace-nowrap">{k} {v >= 0 ? '+' : ''}{v.toFixed(1)}%</span>
@@ -231,14 +231,14 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
         </div>
       ) : (
         fund && fund.schemeCode && (
-          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex min-h-8 items-center gap-1 py-1.5 text-xs text-slate-500 hover:text-slate-800">
+          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex min-h-8 items-center gap-1 py-1.5 text-xs text-slate-600 hover:text-slate-800">
             <ChevronDown size={12} /> Edit details
           </button>
         )
       )}
       {fund && fund.schemeCode && !fund.isSample && (
         <a
-          className="mb-2 inline-block min-h-8 py-1.5 text-xs text-slate-500 underline hover:text-slate-800"
+          className="mb-2 inline-block min-h-8 py-1.5 text-xs text-slate-600 underline hover:text-slate-800"
           target="_blank"
           rel="noreferrer"
           href={`https://github.com/ironmanbro/MF-Overlap-Checker/issues/new?${new URLSearchParams({
@@ -277,7 +277,7 @@ What looks wrong:
           handleFile(e.dataTransfer.files[0])
         }}
         onClick={() => input.current?.click()}
-        className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-xs ${drag ? 'border-orange-500 bg-orange-50' : 'border-slate-300 text-slate-500 hover:border-orange-400'}`}
+        className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-xs ${drag ? 'border-orange-500 bg-orange-50' : 'border-slate-300 text-slate-600 hover:border-orange-400'}`}
       >
         <Upload size={14} />
         <span>{fund && fund.holdings.length ? 'Replace with your own AMC file (.xlsx/.csv)' : 'Not found? Drop the AMC file (.xlsx/.csv) here'}</span>

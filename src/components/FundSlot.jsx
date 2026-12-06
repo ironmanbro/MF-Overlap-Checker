@@ -214,7 +214,7 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
             <div className="mt-1 text-xs text-slate-500" title="Past returns from the public NAV API. Not a forecast.">
               NAV ₹{nav.nav.toFixed(2)} ({nav.navDate})
               {[['1Y', nav.r1], ['3Y', nav.r3], ['5Y', nav.r5]].filter(([, v]) => v != null).map(([k, v]) => (
-                <span key={k} className="ml-2">{k} {v >= 0 ? '+' : ''}{v.toFixed(1)}%</span>
+                <span key={k} className="ml-2 whitespace-nowrap">{k} {v >= 0 ? '+' : ''}{v.toFixed(1)}%</span>
               ))}
               <span className="ml-1 opacity-70">· past, p.a.</span>
             </div>
@@ -231,14 +231,14 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
         </div>
       ) : (
         fund && fund.schemeCode && (
-          <button onClick={() => setEdit(true)} className="mb-2 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
+          <button onClick={() => setEdit(true)} className="mb-2 mr-4 inline-flex items-center gap-1 py-1 text-xs text-slate-500 hover:text-slate-800">
             <ChevronDown size={12} /> Edit details
           </button>
         )
       )}
       {fund && fund.schemeCode && !fund.isSample && (
         <a
-          className="mb-2 mr-3 text-xs text-slate-500 underline hover:text-slate-800"
+          className="mb-2 inline-block py-1 text-xs text-slate-500 underline hover:text-slate-800"
           target="_blank"
           rel="noreferrer"
           href={`https://github.com/ironmanbro/MF-Overlap-Checker/issues/new?${new URLSearchParams({

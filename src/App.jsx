@@ -227,7 +227,17 @@ export default function App() {
       </Card>
 
       {model.funds.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">Add two funds above to see their overlap. New here? Click “Try an example”.</p>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p className="text-base font-medium text-slate-800">See what your funds really share</p>
+          <ol className="mx-auto mt-2 max-w-sm space-y-1 text-left text-sm text-slate-600">
+            <li>1. Search two funds above, or import your CAS.</li>
+            <li>2. Read the overlap score and the common stocks.</li>
+            <li>3. Move the sliders to match what you hold.</li>
+          </ol>
+          <button onClick={loadSample} className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700">
+            Try an example
+          </button>
+        </div>
       ) : (
         <>
           <Card title="2. Holdings" subtitle="Stocks in each fund. The last column shows how many of your funds also hold the stock.">

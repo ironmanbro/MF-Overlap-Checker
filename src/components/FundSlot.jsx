@@ -236,6 +236,24 @@ export default function FundSlot({ index, fund, master, masterError, onChange, o
           </button>
         )
       )}
+      {fund && fund.schemeCode && !fund.isSample && (
+        <a
+          className="mb-2 mr-3 text-xs text-slate-500 underline hover:text-slate-800"
+          target="_blank"
+          rel="noreferrer"
+          href={`https://github.com/ironmanbro/MF-Overlap-Checker/issues/new?${new URLSearchParams({
+            title: `Wrong data: ${fund.fundName} (${fund.schemeCode})`,
+            body: `Scheme code: ${fund.schemeCode}
+As of: ${fund.asOfDate || 'n/a'}
+Source: ${fund.sourceLabel || fund.sourceUrl || 'n/a'}
+
+What looks wrong:
+`,
+          })}`}
+        >
+          Report wrong data
+        </a>
+      )}
 
       {needsFile && (
         <div className="mb-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900" role="note">

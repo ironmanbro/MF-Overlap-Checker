@@ -71,6 +71,18 @@ const json = (body, status = 200, extra = {}) =>
     headers: { 'content-type': 'application/json; charset=utf-8', ...extra },
   })
 
+// Best-effort daily cap on paid-quota calls. Counter lives in the edge cache of the data centre that serves the
+// request, so it is per location, not global. Keep DAILY_UPSTREAM_CAP well under the plan's real limit.
+export async function overDailyCap(cache, origin, env) {
+  const cap = Number(env.DAILY_UPSTREAM_CAP || 40)
+  const key = new Request(`${origin}/__cap/${new Date().toISOString().slice(0, 10)}`)
+  const hit = await cache.match(key)
+  const used = hit ? Number(await hit.text()) || 0 : 0
+  if (used >= cap) return true
+  await cache.put(key, new Response(String(used + 1), { headers: { 'cache-control': 'public, max-age=86400' } }))
+  return false
+}
+
 export async function handleHoldings({ request, env, waitUntil }) {
   const url = new URL(request.url)
   const schemeCode = url.searchParams.get('schemeCode') || ''
@@ -92,6 +104,9 @@ export async function handleHoldings({ request, env, waitUntil }) {
     upstreamUrl = new URL(env.HOLDINGS_API_URL.replace('{schemeCode}', encodeURIComponent(schemeCode)).replace('{isin}', encodeURIComponent(isin)))
   } catch {
     return json({ error: 'HOLDINGS_API_URL is not a valid URL' }, 500)
+  }
+  if (await overDailyCap(cache, url.origin, env)) {
+    return json({ error: 'Daily live-lookup limit reached. Upload the AMC file, or try tomorrow.' }, 429)
   }
   const headers = { 'X-RapidAPI-Key': env.RAPIDAPI_KEY, accept: 'application/json' }
   if (env.HOLDINGS_API_HOST) headers['X-RapidAPI-Host'] = env.HOLDINGS_API_HOST

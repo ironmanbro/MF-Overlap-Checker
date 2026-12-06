@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mf-overlap-checker",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Run the Worker first for the API so it is never answered by a static file.
+    "run_worker_first": ["/api/*"]
+  }
+  // Secrets are NOT stored here. Set them in the dashboard or with `wrangler secret put RAPIDAPI_KEY`.
+  // Optional plain variables: HOLDINGS_API_URL (with {schemeCode}), HOLDINGS_API_HOST.
+}

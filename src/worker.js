@@ -148,6 +148,34 @@ export async function handleHoldings({ request, env, waitUntil }) {
   return out
 }
 
+// GET /api/nav?schemeCode=119718 -> proxies the free NAV API (adds CORS-safe same-origin access) and caches 12h at the edge.
+export async function handleNav({ request, waitUntil }) {
+  const url = new URL(request.url)
+  const code = url.searchParams.get('schemeCode') || ''
+  if (!/^\d{4,8}$/.test(code)) return json({ error: 'schemeCode must be 4-8 digits' }, 400)
+  const cache = caches.default
+  const key = new Request(`${url.origin}/api/nav?schemeCode=${code}`)
+  const hit = await cache.match(key)
+  if (hit) return hit
+  let res
+  try {
+    res = await fetch(`https://api.mfapi.in/mf/${code}`, { headers: { accept: 'application/json' } })
+  } catch {
+    return json({ error: 'NAV source unreachable' }, 502)
+  }
+  if (!res.ok) return json({ error: `NAV source returned ${res.status}` }, 502)
+  const text = await res.text()
+  try {
+    if (!Array.isArray(JSON.parse(text).data)) throw new Error('no data')
+  } catch {
+    return json({ error: 'NAV source sent unusable data' }, 502)
+  }
+  const out = new Response(text, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600, s-maxage=43200' } })
+  const p = cache.put(key, out.clone())
+  if (typeof waitUntil === 'function') waitUntil(p)
+  return out
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
@@ -156,6 +184,10 @@ export default {
         return json({ error: 'Method not allowed' }, 405, { allow: 'GET' })
       }
       return handleHoldings({ request, env, waitUntil: (p) => ctx.waitUntil(p) })
+    }
+    if (url.pathname === '/api/nav') {
+      if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405, { allow: 'GET' })
+      return handleNav({ request, waitUntil: (p) => ctx.waitUntil(p) })
     }
     return env.ASSETS.fetch(request) // everything else: the built site
   },

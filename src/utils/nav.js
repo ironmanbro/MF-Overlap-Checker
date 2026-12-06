@@ -25,11 +25,17 @@ export function returnsFromHistory(data) {
   return { nav, navDate: latest.date, r1: at(1), r3: at(3), r5: at(5) }
 }
 
-const once = (code) =>
-  fetch(`https://api.mfapi.in/mf/${encodeURIComponent(code)}`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => returnsFromHistory(j && j.data))
+const getJson = (u) =>
+  fetch(u)
+    .then((r) => (r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null))
     .catch(() => null)
+
+// Same-origin Worker proxy first (no CORS trouble, edge-cached); direct call as a fallback (e.g. local dev).
+const once = async (code) => {
+  const c = encodeURIComponent(code)
+  const j = (await getJson(`/api/nav?schemeCode=${c}`)) || (await getJson(`https://api.mfapi.in/mf/${c}`))
+  return returnsFromHistory(j && j.data)
+}
 
 // Retries once (the free API sometimes drops a request). Failures are not cached, so the next view tries again.
 export function fetchNav(schemeCode) {

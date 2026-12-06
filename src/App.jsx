@@ -1,0 +1,188 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Download, FlaskConical, Trash2, Layers, ShieldAlert } from 'lucide-react'
+import { SAMPLE_FUNDS } from './data/sampleFunds.js'
+import {
+  normalizeFund,
+  overlapMatrix,
+  effectiveNumberOfFunds,
+  neffTakeaway,
+  commonStocks,
+  lookThrough,
+  autoBalance,
+  normalizeAllocation,
+} from './utils/overlapEngine.js'
+import { exportWorkbook } from './utils/excelExport.js'
+import { loadSchemesMaster } from './utils/resolveFund.js'
+import FundSlot from './components/FundSlot.jsx'
+import AllocationPanel from './components/AllocationPanel.jsx'
+import Heatmap from './components/Heatmap.jsx'
+import NetworkMap from './components/NetworkMap.jsx'
+import { HoldingsView, CommonStocksTable, LookThroughView } from './components/Tables.jsx'
+import Methodology from './components/Methodology.jsx'
+
+const SLOTS = 5
+
+function Card({ title, subtitle, children }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      {subtitle && <p className="mb-3 text-xs text-slate-500">{subtitle}</p>}
+      <div className={subtitle ? '' : 'mt-3'}>{children}</div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slots, setSlots] = useState(() => SAMPLE_FUNDS.map((f) => ({ ...f, isSample: true })))
+  const [alloc, setAlloc] = useState(Array(SLOTS).fill(20))
+  const [minFunds, setMinFunds] = useState(3)
+  const [master, setMaster] = useState(null)
+  const [masterError, setMasterError] = useState(false)
+
+  useEffect(() => {
+    loadSchemesMaster().then(setMaster).catch(() => setMasterError(true))
+  }, [])
+
+  const model = useMemo(() => {
+    const normalized = slots.map((f) => (f ? normalizeFund(f) : null))
+    const activeIdx = normalized.map((f, i) => (f && f.holdings.length ? i : -1)).filter((i) => i >= 0)
+    const funds = activeIdx.map((i) => normalized[i])
+    const a = activeIdx.map((i) => alloc[i])
+    const ready = funds.length >= 2
+    const matrix = ready ? overlapMatrix(funds) : null
+    const neff = ready ? effectiveNumberOfFunds(a, matrix) : null
+    const common = funds.length ? commonStocks(funds, Math.min(minFunds, Math.max(2, funds.length))) : []
+    const lt = funds.length ? lookThrough(funds, a) : { stocks: [], sectors: [], allStocks: [], allSectors: [] }
+    return { activeIdx, funds, a, ready, matrix, neff, common, lt }
+  }, [slots, alloc, minFunds])
+
+  const updateSlot = (i, fund) => {
+    setSlots((s) => s.map((x, k) => (k === i ? fund : x)))
+  }
+  const clearSlot = (i) => updateSlot(i, null)
+  const loadSample = () => {
+    setSlots(SAMPLE_FUNDS.map((f) => ({ ...f, isSample: true })))
+    setAlloc(Array(SLOTS).fill(20))
+  }
+  const clearAll = () => {
+    setSlots(Array(SLOTS).fill(null))
+  }
+  const setAllocAt = (slot, v) => setAlloc((al) => al.map((x, k) => (k === slot ? v : x)))
+  const doAutoBalance = () => {
+    const bal = autoBalance(model.activeIdx.map((i) => alloc[i]))
+    setAlloc((al) => {
+      const next = [...al]
+      model.activeIdx.forEach((slot, k) => (next[slot] = bal[k]))
+      return next
+    })
+  }
+  const doExport = () => {
+    const a = normalizeAllocation(model.a)
+    exportWorkbook({
+      funds: model.funds,
+      alloc: a || model.a.map(() => 0),
+      matrix: model.matrix,
+      common: model.common,
+      minFunds: Math.min(minFunds, Math.max(2, model.funds.length)),
+      lookThrough: model.lt,
+      neff: model.neff,
+    })
+  }
+
+  const items = model.activeIdx.map((slot) => ({ slot, name: model.funds[model.activeIdx.indexOf(slot)].fundName }))
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-slate-800">
+      <header className="space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <Layers className="text-orange-600" />
+          <h1 className="text-2xl font-bold text-slate-900">Mutual Fund Overlap Checker</h1>
+          <div className="ml-auto flex flex-wrap gap-2">
+            <button onClick={loadSample} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+              <FlaskConical size={15} /> Load Sample Indian Equity Portfolio
+            </button>
+            <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100">
+              <Trash2 size={15} /> Clear all
+            </button>
+            <button
+              onClick={doExport}
+              disabled={!model.ready}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Download size={15} /> Export Study Workbook (.xlsx)
+            </button>
+          </div>
+        </div>
+        <p className="text-sm text-slate-600">
+          See what each mutual fund holds and which stocks several funds share. Upload each AMC's monthly portfolio file, or start from the sample. Everything runs in your
+          browser; no file leaves your device. Educational analytics only. No buy, sell, switch or hold views.
+        </p>
+        {slots.some((f) => f?.isSample) && (
+          <div className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="note">
+            <ShieldAlert size={18} className="mt-0.5 shrink-0" />
+            <span>
+              <strong>Sample data is illustrative.</strong> Funds named "Sample … (illustrative)" have made-up weights and dates to show how the tool works. They are not real AMC disclosures. Replace them with real funds using the search box.
+            </span>
+          </div>
+        )}
+      </header>
+
+      <Card title="1. Your funds" subtitle="Up to 5 funds. Search any Indian scheme by name. If its holdings are not on file, upload the AMC monthly portfolio (.xlsx/.csv). Check the as-of date and source URL before exporting.">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {slots.map((f, i) => (
+            <FundSlot key={i} index={i} fund={f} master={master} masterError={masterError} onChange={(nf) => updateSlot(i, nf)} onClear={() => clearSlot(i)} />
+          ))}
+        </div>
+      </Card>
+
+      {model.funds.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">Add at least two funds, or load the sample, to see results.</p>
+      ) : (
+        <>
+          <Card title="2. Holdings" subtitle="Stocks in each fund. The last column shows how many of your funds also hold the stock.">
+            <HoldingsView funds={model.funds} />
+          </Card>
+
+          {!model.ready ? (
+            <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500">Add a second fund to compare overlap and common stocks.</p>
+          ) : (
+            <>
+              <Card title="3. Common stocks" subtitle="Stocks several of your funds hold at once.">
+                <CommonStocksTable funds={model.funds} rows={model.common} minFunds={minFunds} setMinFunds={setMinFunds} />
+              </Card>
+
+              <AllocationPanel items={items} alloc={alloc} onChange={setAllocAt} onAutoBalance={doAutoBalance} />
+
+              <div className="rounded-xl border border-orange-200 bg-orange-50 p-4" aria-live="polite">
+                <div className="text-xs font-semibold uppercase tracking-wide text-orange-700">Effective number of funds</div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                  <span className="text-4xl font-bold text-orange-700 tabular-nums">{model.neff == null ? '–' : model.neff.toFixed(2)}</span>
+                  <span className="text-slate-800">{neffTakeaway(model.neff, model.funds.length)}</span>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">A rough guide to diversification by shared holdings. It describes overlap only and is not advice.</p>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                <Card title="Overlap heatmap" subtitle="Share of each fund's portfolio that is the same stocks at the same or lower weight.">
+                  <Heatmap funds={model.funds} matrix={model.matrix} />
+                </Card>
+                <Card title="Overlap network" subtitle="Funds as nodes, line thickness = pairwise overlap.">
+                  <NetworkMap funds={model.funds} matrix={model.matrix} />
+                </Card>
+              </div>
+
+              <Card title="Look-through portfolio" subtitle="What you own underneath, given your allocation. Updates as you move the sliders.">
+                <LookThroughView lt={model.lt} />
+              </Card>
+            </>
+          )}
+        </>
+      )}
+
+      <Methodology />
+      <footer className="pb-6 text-center text-xs text-slate-500">
+        Educational tool. Not investment advice. Verify figures against the AMC's own disclosure.
+      </footer>
+    </div>
+  )
+}

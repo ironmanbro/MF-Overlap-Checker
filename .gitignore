@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.*
+raw/
+
+# Real AMC holdings: not redistributed in the public repo
+public/data/funds/*.json
+!public/data/funds/.gitkeep
